@@ -10,6 +10,6 @@ Edit `poster.html` and render at 1600 × 840. Put the new JPEG in `website/theat
 
 ## Downloads
 
-Community 0.5.0 is the original Lite ZIP. Its verified release asset is hosted under `/theatre/downloads/` without changing the ZIP. The advanced Host kit follows the private AIU pilot distribution. The public Host guide explains where to get it and how to use the bundled optional Suno companion.
+The [Community guide](https://catnapradio.com/theatre/install/community/) links the current public ZIP and GitHub release. The [Host guide](https://catnapradio.com/theatre/install/host/) links the matching AIU pilot ZIP and optional Suno setup. Check that the visible version matches the archive manifest and the GitHub tag before changing the links.
 
 Suno MCP access and the companion apply to playlist calls. The Catnap relay serves Radio listeners. The public pages can be deployed as static files.
