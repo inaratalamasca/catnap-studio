@@ -2,21 +2,14 @@
 
 This general guide records the existing process. The host's local `AGENTS.md`, current inputs and explicit corrections control an actual event.
 
-The 0.8.1 host follow-up found that ordinary Suno selections stayed in place, but a paired YouTube entry still reached the top, apparently after completion. The host also could not find the full-window video exit before it ended. The 0.8.2 changes address those remaining cases; their live acceptance is pending.
-
 ## Choose the edition
 
-Theatre Lite 0.5.0 remains the active, unchanged presentation-only choice for ordinary Suno and non-AIU hosts. It needs no Inbox or playlist helper; the AIU setup and production steps below do not become Lite requirements.
+- **Community** for a Suno playlist, cover art, lyrics and visuals. [Community guide](https://catnapradio.com/theatre/install/community/)
+- **Host** for optional managed LP/AP shows, AIU Inbox, the music broadcast and Discord announcements. [Host guide](https://catnapradio.com/theatre/install/host/)
 
-Radio-only 0.8.2 can publish a Suno or AIU party tab alongside Lite without an Inbox or desktop helper. The two AIU playlist creators still use the host’s own Suno connection and desktop companion. Use one publisher for a show.
+Use the current [download and version table](RELEASES.md). For Suno playlist operations, follow the Host guide for the optional companion and your own Suno authorization. Use one inbox synchronizer and one broadcaster for the show.
 
-The AIU Inbox edition adds optional intake, playlist and managed-show features. Version 0.6.10 shows labeled Suno/Inbox readiness dots and a result for each setup step. In ordinary use of this edition the dots remain grey/inactive. On November 16, the host confirmed manual 0.6.10 activation in Dev1, working status indicators and managed lyrics. Intake retries, playlist updates, AP, YouTube and advanced live acceptance remain separate.
-
-The host confirmed working **0.8 Radio broadcasting on November 16** after an initial startup timeout; its cause remains unproven. Fair rotation, playlist ordering, manual Decline, the 0.8.2 hotfixes and advanced live acceptance still require their own rehearsal.
-
-The desktop Suno companion is unchanged from 0.8.0. Hosts already using the 0.8.0 companion do not need to reinstall it for 0.8.2. Older companions need the 0.8 package update for managed removal/reordering; OAuth scopes are unchanged. Radio-only needs no companion.
-
-## Simpler managed queue preview
+## Earlier managed queue development
 
 The public AIU Theatre + Inbox and Inbox-only 0.8.2 previews add a deterministic
 workflow without an LLM or the advanced bot: Pending FIFO intake, source flags,
