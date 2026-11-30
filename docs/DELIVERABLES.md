@@ -4,9 +4,9 @@
 
 | Edition | Working development build | Download and setup |
 | --- | --- | --- |
-| Community | **0.10.4** | [Install guide](https://catnapradio.com/theatre/install/community/) · [Public GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.4-community-preview) |
-| Host | **0.10.6** | [Install guide](https://catnapradio.com/theatre/install/host/) · [AIU pilot release](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.6-host-preview) |
-| Windows Suno setup for Host | **0.7.2** | [Pilot ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.10.6-host-preview/Catnap-Suno-Setup-Windows-x64-0.7.2.zip) · [Companion setup](https://catnapradio.com/theatre/install/host/#inbox) |
+| Community | **0.10.9** | [Install guide](https://catnapradio.com/theatre/install/community/) · [Public GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.9-community-preview) |
+| Host | **0.10.9** | [Install guide](https://catnapradio.com/theatre/install/host/) · [AIU pilot release](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.9-host-preview) |
+| Windows Suno setup for Host | **0.7.2** | [Pilot ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.10.9-host-preview/Catnap-Suno-Setup-Windows-x64-0.7.2.zip) · [Companion setup](https://catnapradio.com/theatre/install/host/#inbox) |
 
 See [current releases](RELEASES.md) for checksums and download access. Use the matching install guide when capturing current UI examples.
 
