@@ -6,8 +6,8 @@ Music tools for AI:Underground listening parties, with Ina & Len.
 
 ## Start here
 
-- **Community 0.10.4** gives a Suno playlist a stage with artwork, lyrics, layouts, the Media Board and four background visualizers. Use the public working development build for desktop Chrome or Brave. [Install Community](https://catnapradio.com/theatre/install/community/)
-- **Host 0.10.6** adds show controls, a mixed-source queue, the AIU Inbox, Radio broadcasting and Discord announcements. The latter three are optional and can be set up individually. Sign in to GitHub with AIU pilot access to download the Host kit. [Install Host](https://catnapradio.com/theatre/install/host/)
+- **Community 0.10.9** gives a Suno playlist a stage with artwork, lyrics, layouts, the Media Board and four background visualizers. Use the public working development build for desktop Chrome or Brave. [Install Community](https://catnapradio.com/theatre/install/community/)
+- **Host 0.10.9** adds show controls, a mixed-source queue, the AIU Inbox, Radio broadcasting and Discord announcements. The latter three are optional and can be set up individually. Sign in to GitHub with AIU pilot access to download the Host kit. [Install Host](https://catnapradio.com/theatre/install/host/)
 - **Listening?** Open the [web player](https://listen.catnapradio.com/) and tap Play. Live aims for low delay and Radio is buffered for mobile listening. In Discord, mute the shared stream's audio and keep individual voices on.
 - **Creating an inbox playlist with an agent?** Verify tool access and start with one saved addition. [AIU inbox walkthrough](https://github.com/inaratalamasca/aiu-inbox-playlist-guide)
 
