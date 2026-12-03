@@ -23,8 +23,8 @@ import zipfile
 from aiu_schedule import current_slot, read_schedule, show_name
 from incident_index import find_events, index_report, install_index
 
-VERSION = "1.2.0"
-# 1.2.0: accept the Linux checker, annotate marks with the AIU schedule, and find related reports.
+VERSION = "1.2.1"
+# 1.2.1: publish a ten-minute aggregate count of accepted reports.
 MAX_LINUX_ZIP = 2_000_000
 MAX_LINUX_UNPACKED = 32 * 1024 * 1024
 MAX_BODY = 4 * 1024 * 1024
@@ -33,6 +33,7 @@ MAX_REPORTS = 256
 MAX_LINUX_REPORTS = 64
 MAX_LINUX_STORED_BYTES = 32 * 1024 * 1024
 RETENTION_DAYS = 14
+ACTIVITY_WINDOW_SECONDS = 10 * 60
 ORIGIN = "https://catnapradio.com"
 MARK_RETENTION = 3 * 3600
 MAX_PENDING_MARKS = 5000
@@ -538,6 +539,13 @@ class Inbox:
                     db.execute("UPDATE reports SET body = ? WHERE code = ?", (annotated, code))
         return code
 
+    def recent_count(self, now):
+        with closing(self.connect()) as db:
+            return db.execute(
+                "SELECT COUNT(*) FROM reports WHERE received > ? AND received <= ?",
+                (now - ACTIVITY_WINDOW_SECONDS, now),
+            ).fetchone()[0]
+
     def recent(self, limit):
         with closing(self.connect()) as db:
             return [self.summary(row) for row in db.execute(
@@ -605,8 +613,10 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_GET(self):  # noqa: N802
         if self.path == "/schedule" and self.command in ("GET", "HEAD"):
-            slot = current_slot(self.server.inbox.calendar(), now_utc())
-            return self.respond(200, {"scheduled": slot})
+            now = now_utc()
+            inbox = self.server.inbox
+            slot = current_slot(inbox.calendar(), now)
+            return self.respond(200, {"scheduled": slot, "recentReports10m": inbox.recent_count(now)})
         self.respond(405, {"error": "post_only"})
 
     do_HEAD = do_GET

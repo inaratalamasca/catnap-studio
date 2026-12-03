@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# v1.0.0: install the per-user checker and optional Artemis browser launchers.
+# v1.0.1: install or update the checker with its report activity badge.
 set -euo pipefail
-SCRIPT_VERSION=1.0.0
+SCRIPT_VERSION=1.0.1
 source_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 logo_source="$source_dir/../../website/theatre/media/catnap-mark.png"
 if [[ -f "$source_dir/catnap-mark.png" ]]; then logo_source="$source_dir/catnap-mark.png"; fi

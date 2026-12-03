@@ -28,6 +28,8 @@ h2{font-size:1.25rem;margin:20px 0 8px}
 .gauges div{padding:8px 10px;border:1px solid #47365e;border-radius:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
 .gauges output{margin-left:auto;font-size:.85rem;font-weight:740;color:#75f3d2}
 meter{min-width:38px;width:35%}
+.report-activity{display:table;margin:0 0 9px;padding:3px 9px;border:1px solid #47365e;border-radius:999px;color:#ddd0ee;background:#211632;font-size:.78rem;font-weight:700}
+.report-activity[hidden]{display:none}
 .actions{display:flex;gap:9px;flex-wrap:wrap}
 button.primary{background:#dcb7ff;color:#1b0d2d;border-color:#dcb7ff}
 button.primary:hover:enabled{background:#ead2ff}

@@ -1,7 +1,7 @@
 'use strict';
 
-// v1.0.0: same-origin web controls for the local Artemis helper.
-const VERSION = '1.0.0';
+// v1.0.1: render the ten-minute report count from the local helper.
+const VERSION = '1.0.1';
 const byId = name => document.getElementById(name);
 const buttons = Array.from(document.querySelectorAll('[data-mark]'));
 const fragment = location.hash.slice(1);
@@ -61,13 +61,17 @@ async function update() {
 }
 
 async function schedule() {
+  const activity = byId('recent-report-count');
   try {
-    const { scheduled } = await api('schedule');
+    const { scheduled, recentReports10m } = await api('schedule');
+    activity.hidden = !Number.isInteger(recentReports10m) || recentReports10m < 0;
+    activity.textContent = activity.hidden ? '' : `${recentReports10m} ${recentReports10m === 1 ? 'report' : 'reports'} · last 10 min`;
     byId('show').placeholder = scheduled?.name || 'No AIU slot listed';
     byId('scheduled').textContent = scheduled?.name ? 'AIU schedule · ' + scheduled.name : 'Type a show name if you know it.';
   } catch {
     byId('show').placeholder = 'Type a show name';
     byId('scheduled').textContent = 'AIU schedule unavailable';
+    activity.hidden = true;
   }
 }
 

@@ -23,8 +23,8 @@ import zipfile
 
 from diagnostics import Monitor, brief, logs, snapshot, utc
 
-VERSION = "1.0.0"
-# v1.0.0: serve the Artemis form, capture Linux diagnostics and send signed-in collector reports.
+VERSION = "1.0.1"
+# v1.0.1: share the aggregate report count with the Artemis page.
 STATIC = Path(__file__).resolve().parent
 PORT = 37143
 INBOX = "https://catnapradio.com/theatre/stream-check/api"
@@ -72,6 +72,7 @@ class Session:
         self.folder.mkdir(parents=True)
         self.marks = []
         self.schedule = None
+        self.recent_reports = None
         self.schedule_checked = 0
         self.pending = None
         self.receipt = None
@@ -88,19 +89,22 @@ class Session:
         dump_file(path, {"id": token, "expires": int(time.time()) + 86400})
         return token
 
-    def scheduled_show(self):
+    def schedule_info(self):
         now = time.monotonic()
         with self.lock:
             if self.schedule_checked and now - self.schedule_checked < 60:
-                return self.schedule
+                return {"scheduled": self.schedule, "recentReports10m": self.recent_reports}
             self.schedule_checked = now
         try:
-            shows = call_api("/schedule").get("scheduled")
+            info = call_api("/schedule")
+            slot = info.get("scheduled")
+            count = info.get("recentReports10m")
         except (OSError, ValueError, URLError):
-            return self.schedule
+            slot, count = None, None
         with self.lock:
-            self.schedule = shows if isinstance(shows, dict) else None
-        return self.schedule
+            self.schedule = slot if isinstance(slot, dict) else None
+            self.recent_reports = count if type(count) is int and count >= 0 else None
+            return {"scheduled": self.schedule, "recentReports10m": self.recent_reports}
 
     def status(self):
         samples = self.mon.samples()
@@ -136,7 +140,7 @@ class Session:
 
     def capture(self, entry, before, schedule):
         mark = entry["mark"]
-        details = {"mark": mark, "scheduledShow": schedule or self.scheduled_show(), "before": before, "atMark": snapshot()}
+        details = {"mark": mark, "scheduledShow": schedule or self.schedule_info()["scheduled"], "before": before, "atMark": snapshot()}
         # Preserve an early snapshot even if the browser or computer stops before the later sample.
         dump_file(entry["path"], details)
         time.sleep(max(0, entry["epoch"] + 5 - time.time()))
@@ -296,7 +300,7 @@ class Handler(BaseHTTPRequestHandler):
             if self.path == "/api/status":
                 result = session.status()
             elif self.path == "/api/schedule":
-                result = {"scheduled": session.scheduled_show()}
+                result = session.schedule_info()
             elif self.path == "/api/mark":
                 session.mark(data)
                 result = session.status()
