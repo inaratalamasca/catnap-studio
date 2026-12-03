@@ -1,7 +1,7 @@
 'use strict';
 
-// Change summary 1.4.1: show the AIU schedule in its own host banner.
-const VERSION = '1.4.1';
+// Change summary 1.4.2: show the last ten minutes of report activity.
+const VERSION = '1.4.2';
 const INBOX = '../api/reports';
 const MARKS_API = '../api/marks';
 const SCHEDULE_API = '../api/schedule';
@@ -49,15 +49,17 @@ async function refreshSchedule() {
   const node = byId('scheduled-show');
   const name = byId('scheduled-show-name');
   const platform = byId('scheduled-show-platform');
+  const activity = byId('recent-report-count');
   try {
     const reply = await fetch(SCHEDULE_API, {
       credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(4000)
     });
-    if (!reply.ok) {
-      node.hidden = true;
-      return;
+    if (!reply.ok) throw new Error('Stream Check status unavailable.');
+    const { scheduled, recentReports10m } = await reply.json();
+    if (activity) {
+      activity.hidden = !Number.isInteger(recentReports10m) || recentReports10m < 0;
+      activity.textContent = activity.hidden ? '' : `${recentReports10m} ${recentReports10m === 1 ? 'report' : 'reports'} · last 10 min`;
     }
-    const { scheduled } = await reply.json();
     if (!scheduled?.name) {
       node.hidden = true;
       return;
@@ -77,6 +79,7 @@ async function refreshSchedule() {
     node.hidden = false;
   } catch {
     node.hidden = true;
+    if (activity) activity.hidden = true;
   }
 }
 

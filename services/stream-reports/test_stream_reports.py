@@ -61,6 +61,14 @@ class InboxTests(unittest.TestCase):
         with self.assertRaises(InvalidReport):
             normalize(data)
 
+    def test_report_activity_counts_receipts_in_rolling_ten_minutes(self):
+        report = normalize(browser_report())
+        for acquired, version in ((400, "1.2.0"), (401, "1.2.1"), (1000, "1.2.2"), (1001, "1.2.3")):
+            with patch("stream_reports.now_utc", return_value=acquired):
+                payload = {**report, "version": version}
+                self.assertEqual(self.inbox.save(payload), self.inbox.save(payload))
+        self.assertEqual(self.inbox.recent_count(1000), 2)
+
     def test_retention_and_capacity(self):
         data = normalize(browser_report())
         with patch("stream_reports.now_utc", return_value=0):

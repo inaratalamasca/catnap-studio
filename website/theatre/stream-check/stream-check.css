@@ -35,6 +35,8 @@
 .stream-markers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:18px 0 12px}
 .stream-markers button{min-height:47px;padding:10px;color:#f7eeff;background:#2c1f45;border:1px solid #674a99;border-radius:11px;font:inherit;font-weight:750;cursor:pointer}
 .stream-markers button:hover{background:#3c2a60}
+.stream-activity{display:table;margin:0 0 9px;padding:3px 9px;border:1px solid #493666;border-radius:999px;color:#ddd0ee;background:#231936;font-size:.78rem;font-weight:700}
+.stream-activity[hidden]{display:none}
 .stream-save{flex-wrap:wrap}
 .stream-save .button{min-width:150px;justify-content:center}
 .stream-save output,.stream-note{color:#c1b2d6;font-size:.92rem}

@@ -1,4 +1,4 @@
-# Artemis Stream Check 1.0.0
+# Artemis Stream Check 1.0.1
 
 Open **Catnap Stream Check** from the app menu and keep the browser tab open. Pick **I hear it** or **They hear it** under hosting, or **I hear it** under listening. **Send report** sends the Linux diagnostic bundle to the private Catnap inbox. **Save a copy** downloads the ZIP. The show field suggests the current AIU calendar entry and accepts a substitute name.
 
