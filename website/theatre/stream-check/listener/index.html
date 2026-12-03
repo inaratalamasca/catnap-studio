@@ -7,11 +7,22 @@
   <title>Listener Stream Check · Catnap Radio</title>
   <meta name="description" content="Check your browser connection while listening and mark a problem with the sound.">
   <link rel="canonical" href="https://catnapradio.com/theatre/stream-check/listener/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Catnap Radio">
+  <meta property="og:url" content="https://catnapradio.com/theatre/stream-check/listener/">
+  <meta property="og:title" content="Listener Check">
+  <meta property="og:description" content="Hearing dropouts, crackle, or silence? Mark the glitch while you listen and send a private report to Catnap.">
+  <meta property="og:image" content="https://catnapradio.com/theatre/stream-check/images/listener-check-banner-v1.jpg">
+  <meta property="og:image:type" content="image/jpeg">
+  <meta property="og:image:width" content="960">
+  <meta property="og:image:height" content="340">
+  <meta property="og:image:alt" content="Catnap Radio Listener Check banner with cyan-lit headphones.">
+  <meta name="twitter:card" content="summary_large_image">
   <link rel="icon" href="../../media/catnap-mark.png">
   <link rel="stylesheet" href="../../theatre.css">
-  <link rel="stylesheet" href="../stream-check.css?v=1.3.0">
+  <link rel="stylesheet" href="../stream-check.css?v=1.4.1">
   <script src="../live/webrtc-details.js?v=1.3.0" defer></script>
-  <script src="../live/stream-check.js?v=1.4.0" defer></script>
+  <script src="../live/stream-check.js?v=1.4.1" defer></script>
 </head>
 <body class="stream-page" data-role="listener">
   <a class="skip" href="#main">Skip to Stream Check</a>
@@ -23,11 +34,17 @@
       </div>
       <nav class="stream-nav" aria-label="Stream Check"><a href="../live/">Host Check</a><a href="../">Help &amp; downloads</a></nav>
     </header>
+    <section class="stream-scheduled" id="scheduled-show" aria-label="AIU schedule" hidden>
+      <div class="stream-scheduled-host">
+        <h2>Scheduled host</h2>
+        <p id="scheduled-show-name"></p>
+      </div>
+      <span class="stream-scheduled-platform" id="scheduled-show-platform" hidden></span>
+    </section>
     <section class="stream-banner" aria-live="polite" aria-atomic="true">
       <h2 id="headline">Checking your connection</h2>
       <p id="hint">Keep this open while you listen.</p>
     </section>
-    <p class="stream-note" id="scheduled-show" hidden></p>
     <noscript><p>Turn on JavaScript to run this check, or open <a href="../">the downloads page</a>.</p></noscript>
     <section class="stream-lights" aria-label="Connection checks">
       <div class="stream-light" id="catnap-light" data-signal="waiting"><span class="stream-dot" aria-hidden="true"></span><div><h2>Web connection</h2><p id="catnap-value">Checking…</p></div></div>

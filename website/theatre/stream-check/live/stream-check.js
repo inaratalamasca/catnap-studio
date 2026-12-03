@@ -1,7 +1,7 @@
 'use strict';
 
-// Change summary 1.4.0: show the AIU schedule and correlate reports from separate checkers.
-const VERSION = '1.4.0';
+// Change summary 1.4.1: show the AIU schedule in its own host banner.
+const VERSION = '1.4.1';
 const INBOX = '../api/reports';
 const MARKS_API = '../api/marks';
 const SCHEDULE_API = '../api/schedule';
@@ -47,16 +47,36 @@ const reporterId = reporterToken();
 
 async function refreshSchedule() {
   const node = byId('scheduled-show');
+  const name = byId('scheduled-show-name');
+  const platform = byId('scheduled-show-platform');
   try {
     const reply = await fetch(SCHEDULE_API, {
       credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(4000)
     });
-    if (!reply.ok) return;
+    if (!reply.ok) {
+      node.hidden = true;
+      return;
+    }
     const { scheduled } = await reply.json();
-    node.hidden = !scheduled?.name;
-    node.textContent = scheduled?.name ? 'Scheduled on AIU · ' + scheduled.name : '';
+    if (!scheduled?.name) {
+      node.hidden = true;
+      return;
+    }
+    if (!name || !platform) {
+      node.textContent = 'Scheduled on AIU · ' + scheduled.name;
+    } else {
+      const label = {
+        discord: 'Discord',
+        twitch: 'Twitch',
+        catnap: 'Catnap Radio'
+      }[scheduled.platform];
+      name.textContent = scheduled.name;
+      platform.textContent = label || '';
+      platform.hidden = !label;
+    }
+    node.hidden = false;
   } catch {
-    // Scheduling is optional. Keep all glitch controls available.
+    node.hidden = true;
   }
 }
 
