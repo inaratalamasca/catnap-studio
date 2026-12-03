@@ -22,3 +22,13 @@ The service stores timestamps, receipts and validated diagnostic fields. It disc
 ```sh
 python3 -m unittest discover -s services/stream-reports
 ```
+
+## Mark-time checks
+
+Host and Listener pages send an empty mark request and receive a temporary reference. The report inbox looks up that reference and attaches the closest server sample. A local browser JSON download includes browser readings and mark times. Catnap server observations are available in the sent report. Pending mark references expire after three hours.
+
+Run `bash collect-stream-health.sh APP_DIRECTORY` every minute on Armin. Install it and `collect_stream_health.py` beside the Compose file. Create `telemetry/` owned by `root:65532` with mode 0750. The report container mounts it read-only. Keep Docker access on the host collector.
+
+Forward only `POST /theatre/stream-check/api/marks` to `/marks` with the same header stripping and timeout policy as reports, a separate rate limit, and a 1 KiB request limit. The marks route accepts only an empty JSON object. The service labels unavailable or stale samples and attaches categorized radio events within two minutes of the receipt of a mark. If another sample is already available by the time the report is sent, the report can also include events just after the mark.
+
+SmokePing is Armin’s view of each route. Its five-minute intervals can average out a short glitch. A radio source can be off air during a Discord or Twitch show. Provider status can lag a regional or session problem. Suno, YouTube and AIU Uploader checks only measure how their public pages respond. Sign-in, media decode and upload success require separate evidence. Optional WebRTC imports include allowlisted metrics from supported streaming sites, with approximate timestamps labeled if the file lacks aligned timing.

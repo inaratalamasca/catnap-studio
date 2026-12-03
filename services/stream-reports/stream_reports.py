@@ -15,13 +15,30 @@ import secrets
 import sqlite3
 import time
 
-VERSION = "1.0.0"
-# 1.0.0: validate browser and Windows reports and provide a local-only inbox reader.
+VERSION = "1.1.0"
+# 1.1.0: listener symptoms, optional browser metrics, and private mark-time context.
 MAX_BODY = 4 * 1024 * 1024
 MAX_STORED_BYTES = 128 * 1024 * 1024
 MAX_REPORTS = 256
 RETENTION_DAYS = 14
 ORIGIN = "https://catnapradio.com"
+MARK_RETENTION = 3 * 3600
+MAX_PENDING_MARKS = 5000
+MAX_CONTEXT_BYTES = 128 * 1024
+TELEMETRY_FRESH_SECONDS = 150
+LOG_WINDOW_SECONDS = 120
+SYMPTOMS = ("dropout", "speed", "garble", "no_sound", "other")
+LAST_CHANGES = ("left_fullscreen", "entered_fullscreen", "switched_view", "rejoined", "cleared", "other")
+PLATFORMS = ("unknown", "catnap", "discord", "twitch", "other")
+NETWORK_TYPES = ("slow-2g", "2g", "3g", "4g")
+RTC_METRICS = {
+    "jitter", "packetsLost", "packetsReceived", "packetsSent", "concealedSamples",
+    "silentConcealedSamples", "concealmentEvents", "jitterBufferDelay",
+    "jitterBufferEmittedCount", "roundTripTime", "framesDropped", "freezeCount",
+    "totalFreezesDuration", "audioLevel", "totalSamplesReceived",
+}
+RTC_TYPES = ("inbound-rtp", "outbound-rtp", "remote-inbound-rtp", "candidate-pair")
+SNAPSHOT_ID = re.compile(r"[a-f0-9]{32}")
 DURATION_MS = 7_260_000
 WEB_RESULTS = ("ok", "http_error", "status_unavailable", "unexpected_response", "timeout", "unreachable")
 COMPONENTS = ("API", "Voice", "Web")
@@ -86,10 +103,10 @@ def choice(value, allowed):
     return value
 
 
-def number(value, maximum, *, nullable=False, integer=False):
+def number(value, maximum, *, nullable=False, integer=False, minimum=0):
     if value is None and nullable:
         return None
-    if type(value) not in ((int,) if integer else (int, float)) or not 0 <= value <= maximum:
+    if type(value) not in ((int,) if integer else (int, float)) or not minimum <= value <= maximum:
         raise InvalidReport("Invalid measurement.")
     if isinstance(value, float) and not math.isfinite(value):
         raise InvalidReport("Invalid measurement.")
@@ -161,7 +178,7 @@ def browser_readings(source):
             "name": name,
             "intervalMs": interval,
             "readings": [web_reading(r, name == "Discord status feed")
-                         for r in items(row.get("readings"), DURATION_MS // interval + 2)],
+                         for r in items(row.get("readings"), DURATION_MS // interval + 514)],
         }
     if set(result) != set(WEB_PROBES):
         raise InvalidReport("Missing browser probes.")
@@ -220,6 +237,58 @@ def windows_site(value):
     return result
 
 
+def browser_detail(value):
+    row = mapping(value)
+    return {
+        "online": flag(row.get("online")),
+        "effectiveType": None if row.get("effectiveType") is None else choice(row["effectiveType"], NETWORK_TYPES),
+        "rttMs": number(row.get("rttMs"), 600_000, nullable=True),
+        "downlinkMbps": number(row.get("downlinkMbps"), 100_000, nullable=True),
+        "saveData": None if row.get("saveData") is None else flag(row["saveData"]),
+        "recentTabLagMs": number(row.get("recentTabLagMs"), 600_000, nullable=True),
+    }
+
+
+def rtc_readings(values):
+    result = []
+    for value in items(values, 48):
+        row = mapping(value)
+        series = {
+            "type": choice(row.get("type"), RTC_TYPES),
+            "metric": choice(row.get("metric"), RTC_METRICS),
+            "track": number(row.get("track"), 200_000, integer=True),
+            "media": choice(row.get("media"), ("audio", "video", "unknown")),
+            "timestampBasis": choice(row.get("timestampBasis"), ("sampled", "estimated")),
+            "samples": [],
+        }
+        for point in items(row.get("samples"), 90):
+            pair = items(point, 2)
+            if len(pair) != 2:
+                raise InvalidReport("Invalid media sample.")
+            series["samples"].append([
+                number(pair[0], 4_102_444_800_000, integer=True),
+                number(pair[1], 10**15, minimum=-10**15 if series["metric"] == "packetsLost" else 0),
+            ])
+        result.append(series)
+    return result
+
+
+def normalize_mark(value, browser):
+    mark = mapping(value)
+    result = {
+        **sample_stamp(mark, browser=browser),
+        "heardBy": choice(mark.get("heardBy"), ("host", "listener")),
+    }
+    if browser:
+        if mark.get("symptom") is not None:
+            result["symptom"] = choice(mark["symptom"], SYMPTOMS)
+        if mark.get("contextId") is not None:
+            result["contextId"] = match(mark["contextId"], SNAPSHOT_ID, 32)
+        if mark.get("browserDetail") is not None:
+            result["browserDetail"] = browser_detail(mark["browserDetail"])
+    return result
+
+
 def normalize(value):
     source = mapping(value)
     edition = choice(source.get("edition"), ("browser", "windows"))
@@ -230,14 +299,16 @@ def normalize(value):
         "savedUtc": timestamp(source.get("savedUtc")),
         "glitchMarks": [],
     }
-    for value in items(source.get("glitchMarks"), 512):
-        mark = mapping(value)
-        result["glitchMarks"].append({
-            **sample_stamp(mark, browser=edition == "browser"),
-            "heardBy": choice(mark.get("heardBy"), ("host", "listener")),
-        })
+    result["glitchMarks"] = [normalize_mark(mark, edition == "browser")
+                             for mark in items(source.get("glitchMarks"), 512)]
     if edition == "browser":
+        result["role"] = choice(source.get("role", "host"), ("host", "listener"))
+        result["platform"] = choice(source.get("platform", "unknown"), PLATFORMS)
         result["readings"] = browser_readings(source)
+        if source.get("lastChange") is not None:
+            result["lastChange"] = choice(source["lastChange"], LAST_CHANGES)
+        if source.get("webRtc") is not None:
+            result["webRtc"] = rtc_readings(source["webRtc"])
     else:
         result["system"] = match(source.get("system"), WINDOWS_INFO, 90)
         result["samples"] = [windows_sample(r) for r in items(source.get("samples"), 3605)]
@@ -250,9 +321,18 @@ def now_utc():
     return int(time.time())
 
 
+def windowed_logs(radio_logs, marked):
+    result = {}
+    for label, log in radio_logs.items():
+        events = [event for event in log["events"] if abs(event["at"] - marked) <= LOG_WINDOW_SECONDS]
+        result[label] = {"available": log["available"], "events": events}
+    return result
+
+
 class Inbox:
-    def __init__(self, directory):
+    def __init__(self, directory, telemetry=None):
         self.path = Path(directory) / "reports.sqlite3"
+        self.telemetry = Path(telemetry) if telemetry else None
         with closing(self.connect()) as db:
             db.execute("PRAGMA auto_vacuum=INCREMENTAL")
             db.execute("""
@@ -262,6 +342,12 @@ class Inbox:
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS received ON reports(received)")
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS mark_context (
+                    id TEXT PRIMARY KEY, captured INTEGER NOT NULL, body BLOB NOT NULL
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS captured ON mark_context(captured)")
             db.commit()
 
     def connect(self):
@@ -273,10 +359,76 @@ class Inbox:
     def expire(self):
         with closing(self.connect()) as db, db:
             db.execute("DELETE FROM reports WHERE received < ?", (now_utc() - RETENTION_DAYS * 86400,))
+            db.execute("DELETE FROM mark_context WHERE captured < ?", (now_utc() - MARK_RETENTION,))
             db.execute("PRAGMA incremental_vacuum(100)")
 
+    def read_telemetry(self, when, *, window_center=None):
+        if self.telemetry is None:
+            return {"state": "unavailable"}
+        try:
+            with self.telemetry.open("rb") as handle:
+                raw = handle.read(MAX_CONTEXT_BYTES + 1)
+            if len(raw) > MAX_CONTEXT_BYTES:
+                return {"state": "unavailable"}
+            observed = json.loads(raw)
+            age = when - observed["collected_at"]
+            if age < -5 or age > TELEMETRY_FRESH_SECONDS:
+                return {"state": "stale", "collected_at": observed["collected_at"]}
+            return {"state": "sampled", **observed,
+                    "radio_logs": windowed_logs(observed["radio_logs"], when if window_center is None else window_center)}
+        except (OSError, KeyError, TypeError, ValueError, RecursionError):
+            return {"state": "unavailable"}
+
+    def capture_mark(self):
+        now = now_utc()
+        context = {"marked_at": now, **self.read_telemetry(now)}
+        body = json.dumps(context, separators=(",", ":")).encode("ascii")
+        code = secrets.token_hex(16)
+        with closing(self.connect()) as db, db:
+            db.execute("BEGIN IMMEDIATE")
+            db.execute("DELETE FROM mark_context WHERE captured < ?", (now - MARK_RETENTION,))
+            if db.execute("SELECT COUNT(*) FROM mark_context").fetchone()[0] >= MAX_PENDING_MARKS:
+                raise InboxFull
+            db.execute("INSERT INTO mark_context VALUES (?, ?, ?)", (code, now, body))
+        return code
+
+    def attach_context(self, db, report):
+        requested = {mark["contextId"] for mark in report["glitchMarks"] if "contextId" in mark}
+        if not requested:
+            return report
+        original = self.encode(report)
+        available = MAX_BODY - len(original) - 1024
+        result = []
+        for index, mark in enumerate(report["glitchMarks"]):
+            code = mark.get("contextId")
+            if code not in requested:
+                continue
+            requested.remove(code)
+            row = db.execute("SELECT body FROM mark_context WHERE id = ? AND captured >= ?",
+                             (code, now_utc() - MARK_RETENTION)).fetchone()
+            if row is not None:
+                context = {"markIndex": index, **json.loads(row["body"])}
+                marked = context["marked_at"]
+                now = now_utc()
+                if 0 <= now - marked <= LOG_WINDOW_SECONDS + TELEMETRY_FRESH_SECONDS:
+                    followup = self.read_telemetry(now, window_center=marked)
+                    if (followup["state"] == "sampled"
+                            and marked < followup["collected_at"] <= marked + LOG_WINDOW_SECONDS + 60):
+                        context["followup_radio_logs"] = followup["radio_logs"]
+                        context["followup_collected_at"] = followup["collected_at"]
+                required = len(self.encode(context)) + 1
+                if required > available:
+                    break
+                available -= required
+                result.append(context)
+        return {**report, "serverContext": result}
+
+    @staticmethod
+    def encode(report):
+        return json.dumps(report, separators=(",", ":"), ensure_ascii=True, sort_keys=True).encode("ascii")
+
     def save(self, report):
-        body = json.dumps(report, separators=(",", ":"), ensure_ascii=True, sort_keys=True).encode("ascii")
+        body = self.encode(report)
         if len(body) > MAX_BODY:
             raise InvalidReport("Report exceeds the size limit.")
         digest = hashlib.sha256(body).hexdigest()
@@ -285,6 +437,7 @@ class Inbox:
             found = db.execute("SELECT code FROM reports WHERE digest = ?", (digest,)).fetchone()
             if found is not None:
                 return found["code"]
+            body = self.encode(self.attach_context(db, report))
             count, used = db.execute("SELECT COUNT(*), COALESCE(SUM(length(body)), 0) FROM reports").fetchone()
             if count >= MAX_REPORTS or used + len(body) > MAX_STORED_BYTES:
                 raise InboxFull
@@ -326,7 +479,7 @@ class Handler(BaseHTTPRequestHandler):
         super().setup()
 
     def do_POST(self):  # noqa: N802 -- name defined by BaseHTTPRequestHandler
-        if self.path != "/reports":
+        if self.path not in ("/reports", "/marks"):
             return self.respond(404, {"error": "not_found"})
         if self.headers.get("Origin") not in (None, ORIGIN):
             return self.respond(403, {"error": "invalid_origin"})
@@ -336,10 +489,15 @@ class Handler(BaseHTTPRequestHandler):
         if self.headers.get("Transfer-Encoding") or len(lengths) != 1 or re.fullmatch(r"[0-9]{1,8}", lengths[0]) is None:
             return self.respond(411, {"error": "length_required"})
         size = int(lengths[0])
-        if not 0 < size <= MAX_BODY:
+        limit = 64 if self.path == "/marks" else MAX_BODY
+        if not 0 < size <= limit:
             return self.respond(413, {"error": "size_limit"})
         try:
             value = json.loads(self.rfile.read(size).decode("utf-8"))
+            if self.path == "/marks":
+                if value != {}:
+                    raise InvalidReport("Unexpected mark data.")
+                return self.respond(201, {"contextId": self.server.inbox.capture_mark()})
             code = self.server.inbox.save(normalize(value))
         except (ValueError, UnicodeError, RecursionError):
             return self.respond(422, {"error": "invalid_report"})
@@ -389,7 +547,7 @@ def main():
     args = parser.parse_args()
 
     os.umask(0o077)
-    inbox = Inbox(args.data)
+    inbox = Inbox(args.data, os.environ.get("REPORT_TELEMETRY", "/telemetry/snapshot.json"))
     if args.command == "serve":
         with Server((args.host, args.port), Handler) as server:
             server.inbox = inbox

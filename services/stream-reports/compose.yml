@@ -16,6 +16,7 @@ services:
     volumes:
       - ./stream_reports.py:/app/stream_reports.py:ro
       - ./data:/data
+      - ./telemetry:/telemetry:ro
     logging:
       driver: json-file
       options:
