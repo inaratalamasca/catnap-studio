@@ -7,6 +7,12 @@
 .stream-brand img{border-radius:18px;flex:none}
 .stream-brand p{margin:0;color:#d9b6ff;font-size:.75rem;font-weight:800;letter-spacing:.11em;text-transform:uppercase}
 .stream-brand h1{margin:1px 0 0;font-size:clamp(1.85rem,5vw,2.65rem);letter-spacing:-.05em;line-height:1.04}
+.stream-scheduled{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px 16px;margin:0 0 12px;padding:12px 16px;border:1px solid #674f8d;border-radius:14px;background:linear-gradient(110deg,#2c2144,#20192e);box-shadow:inset 3px 0 0 #aa83e8}
+.stream-scheduled[hidden],.stream-scheduled-platform[hidden]{display:none}
+.stream-scheduled-host{min-width:0}
+.stream-scheduled h2{margin:0 0 2px;color:#d4b7f6;font-size:.69rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.stream-scheduled p{margin:0;font-size:clamp(1.1rem,3.4vw,1.35rem);font-weight:750;line-height:1.2;overflow-wrap:anywhere}
+.stream-scheduled-platform{padding:4px 9px;border:1px solid #69558a;border-radius:999px;background:#1d142d;color:#e8d8fa;font-size:.77rem;font-weight:700;white-space:nowrap}
 .stream-banner{padding:17px 20px 19px;border:1px solid #6d4b9a;border-radius:18px;background:linear-gradient(110deg,#3b255e,#241c43)}
 .stream-banner h2{margin:0 0 4px;font-size:clamp(1.3rem,4vw,1.95rem);letter-spacing:-.035em}
 .stream-banner p{margin:0;color:#ddd0ee}
