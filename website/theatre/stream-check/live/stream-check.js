@@ -1,7 +1,9 @@
 'use strict';
 
-// Change summary 1.1.0: quiet browser probes, status lights and a local report.
-const VERSION = '1.1.0';
+// Change summary 1.2.0: send an optional report to the private Catnap inbox.
+const VERSION = '1.2.0';
+const INBOX = '../api/reports';
+const SUBMIT_TIMEOUT_MS = 15000;
 const CAPTURE_LIMIT_MS = 2 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 4000;
 const DISCORD_COMPONENTS = ['API', 'Voice', 'Web'];
@@ -15,6 +17,7 @@ const probes = [
 ];
 const marks = [];
 const timers = [];
+let pendingReport;
 const byId = id => document.getElementById(id);
 
 function stamp() {
@@ -122,19 +125,20 @@ function render() {
   }
   if (performance.now() - startTick >= CAPTURE_LIMIT_MS) {
     title = 'Check finished';
-    hint = 'Save your report.';
+    hint = 'Send your report to Catnap.';
   }
   if (byId('headline').textContent !== title) byId('headline').textContent = title;
   if (byId('hint').textContent !== hint) byId('hint').textContent = hint;
 }
 
 function mark(who) {
+  pendingReport = null;
   marks.push({ ...stamp(), heardBy: who });
-  byId('feedback').textContent = marks.length + (marks.length === 1 ? ' glitch marked' : ' glitches marked');
+  byId('feedback').textContent = marks.length + (marks.length === 1 ? ' glitch marked' : ' marked. Click Send report.');
 }
 
-function saveReport() {
-  const report = {
+function buildReport() {
+  return {
     tool: 'Catnap Radio Stream Check',
     edition: 'browser',
     version: VERSION,
@@ -148,7 +152,10 @@ function saveReport() {
       'Background tabs can take longer between checks. A published Discord status can lag problems.'],
     howToRead: 'Compare each glitch with nearby HTTPS samples. Look at host vs listener marks. Identify the strongest pattern, say what cannot be ruled out, and suggest one next test that distinguishes the likely causes.'
   };
-  const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 2) + '\n'], { type: 'application/json' }));
+}
+
+function saveReport() {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(buildReport(), null, 2) + '\n'], { type: 'application/json' }));
   const download = document.createElement('a');
   download.href = url;
   download.download = 'Stream-Check-Browser-' + started.toISOString().slice(0, 19).replaceAll(':', '-') + 'Z.json';
@@ -159,6 +166,38 @@ function saveReport() {
   byId('feedback').textContent = 'Report downloaded. Send that file.';
 }
 
+async function sendReport() {
+  const button = byId('send-report');
+  button.disabled = true;
+  byId('feedback').textContent = 'Sending report…';
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
+  // Keep the same snapshot on a retry so a lost response cannot leave a duplicate.
+  const body = pendingReport ?? JSON.stringify(buildReport());
+  pendingReport = body;
+  try {
+    const response = await fetch(INBOX, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+      credentials: 'omit',
+      redirect: 'error',
+      signal: controller.signal
+    });
+    if (!response.ok) throw new Error('Report was not accepted.');
+    const receipt = await response.json();
+    if (!/^[A-F0-9]{10}$/.test(receipt.code)) throw new Error('Missing receipt.');
+    if (pendingReport === body) pendingReport = null;
+    byId('feedback').textContent = 'Sent to Catnap. Code: ' + receipt.code;
+  } catch {
+    byId('feedback').textContent = 'Couldn’t send. Try again or save a copy.';
+  } finally {
+    clearTimeout(timeout);
+    button.disabled = false;
+  }
+}
+
+byId('send-report').addEventListener('click', sendReport);
 byId('mark-local').addEventListener('click', () => mark('host'));
 byId('mark-listener').addEventListener('click', () => mark('listener'));
 byId('save-report').addEventListener('click', saveReport);

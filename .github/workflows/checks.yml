@@ -15,3 +15,5 @@ jobs:
           persist-credentials: false
       - name: Check tracked files
         run: bash scripts/check-repository.sh .
+      - name: Check report storage and input validation
+        run: python3 -m unittest discover -s services/stream-reports
