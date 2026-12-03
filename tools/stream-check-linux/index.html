@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Artemis Stream Check · Catnap Radio</title>
+  <link rel="icon" href="/catnap-mark.png">
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <main>
+    <header><img src="/catnap-mark.png" width="64" height="64" alt=""><div><p>Catnap Radio</p><h1>Artemis Stream Check</h1></div><span id="connection" data-state="wait">Connecting…</span></header>
+    <section class="show">
+      <label for="show">On air</label>
+      <input id="show" maxlength="96" placeholder="Looking up the AIU schedule…" autocomplete="off">
+      <select id="platform" aria-label="Where you’re streaming or listening">
+        <option value="unknown">Auto</option><option value="discord">Discord</option><option value="twitch">Twitch</option>
+        <option value="catnap">Catnap Radio</option><option value="other">Other</option>
+      </select>
+      <p id="scheduled">AIU schedule</p>
+    </section>
+    <section aria-label="Mark a glitch">
+      <h2>Who heard it?</h2>
+      <div class="marks">
+        <button data-mark="host_self" disabled><strong>I hear it</strong><span>While I’m hosting</span></button>
+        <button data-mark="host_audience" disabled><strong>They hear it</strong><span>While I’m hosting</span></button>
+        <button data-mark="listener_self" disabled><strong>I hear it</strong><span>While I’m listening</span></button>
+      </div>
+    </section>
+    <div class="gauges" aria-label="Artemis readings">
+      <div><label for="cpu">CPU</label><meter id="cpu" min="0" max="100" high="85" optimum="0"></meter><output id="cpu-text">—</output></div>
+      <div><label for="memory">Memory</label><meter id="memory" min="0" max="100" high="90" optimum="0"></meter><output id="memory-text">—</output></div>
+      <div><span>Internet ping</span><output id="ping">—</output></div>
+    </div>
+    <div class="actions">
+      <button class="primary" id="send" disabled>Send report</button>
+      <button id="save" disabled>Save a copy</button>
+      <button id="reset" hidden>Start fresh</button>
+    </div>
+    <output id="status" aria-live="polite">Keep this tab open while you stream or listen.</output>
+    <p class="fine">Send report shares the audio setup and logs with the private Catnap inbox.</p>
+  </main>
+</body>
+</html>

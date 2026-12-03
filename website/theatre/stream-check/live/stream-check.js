@@ -1,9 +1,10 @@
 'use strict';
 
-// Change summary 1.3.0: host and listener views, glitch symptoms, and optional call statistics.
-const VERSION = '1.3.0';
+// Change summary 1.4.0: show the AIU schedule and correlate reports from separate checkers.
+const VERSION = '1.4.0';
 const INBOX = '../api/reports';
 const MARKS_API = '../api/marks';
+const SCHEDULE_API = '../api/schedule';
 const MAX_MARKS = 512;
 const SUBMIT_TIMEOUT_MS = 15000;
 const CAPTURE_LIMIT_MS = 2 * 60 * 60 * 1000;
@@ -27,6 +28,37 @@ let lastTabLag = null;
 const byId = id => document.getElementById(id);
 const role = document.body.dataset.role === 'listener' ? 'listener' : 'host';
 const markHint = 'Mark a glitch if you hear one.';
+
+function reporterToken() {
+  const key = 'catnap-check-source';
+  const now = Date.now();
+  try {
+    const stored = JSON.parse(localStorage.getItem(key));
+    if (/^[a-f0-9]{32}$/.test(stored?.id) && stored.expires > now) return stored.id;
+  } catch {
+    // Blocked browser storage still allows a report from this page.
+  }
+  const id = crypto.randomUUID().replaceAll('-', '');
+  try { localStorage.setItem(key, JSON.stringify({ id, expires: now + 86400000 })); } catch {}
+  return id;
+}
+
+const reporterId = reporterToken();
+
+async function refreshSchedule() {
+  const node = byId('scheduled-show');
+  try {
+    const reply = await fetch(SCHEDULE_API, {
+      credentials: 'omit', cache: 'no-store', signal: AbortSignal.timeout(4000)
+    });
+    if (!reply.ok) return;
+    const { scheduled } = await reply.json();
+    node.hidden = !scheduled?.name;
+    node.textContent = scheduled?.name ? 'Scheduled on AIU · ' + scheduled.name : '';
+  } catch {
+    // Scheduling is optional. Keep all glitch controls available.
+  }
+}
 
 function stamp() {
   return { time: new Date().toISOString(), elapsedMs: Math.round(performance.now() - startTick), tabVisible: !document.hidden };
@@ -175,6 +207,7 @@ function mark(who) {
   if (marks.length >= MAX_MARKS || performance.now() - startTick >= CAPTURE_LIMIT_MS) return;
   pendingReport = null;
   const entry = { ...stamp(), heardBy: who };
+  if (byId('platform')?.value) entry.platform = byId('platform').value;
   const symptom = document.querySelector('input[name="symptom"]:checked');
   if (symptom) entry.symptom = symptom.value;
   if (byId('browser-detail').checked) entry.browserDetail = extraBrowserDetail();
@@ -194,6 +227,7 @@ function buildReport() {
     edition: 'browser',
     version: VERSION,
     role,
+    reporterId,
     platform: byId('platform')?.value ?? 'unknown',
     ...(byId('change')?.value ? { lastChange: byId('change').value } : {}),
     ...(webRtc.length ? { webRtc } : {}),
@@ -296,6 +330,8 @@ for (const target of probes) {
   timers.push(setInterval(() => probe(target), target.period));
 }
 for (const event of ['online', 'offline']) window.addEventListener(event, render);
+refreshSchedule();
+timers.push(setInterval(refreshSchedule, 60000));
 setTimeout(() => {
   for (const timer of timers) clearInterval(timer);
   for (const id of ['mark-local', 'mark-listener']) {

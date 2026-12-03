@@ -32,3 +32,17 @@ Run `bash collect-stream-health.sh APP_DIRECTORY` every minute on Armin. Install
 Forward only `POST /theatre/stream-check/api/marks` to `/marks` with the same header stripping and timeout policy as reports, a separate rate limit, and a 1 KiB request limit. The marks route accepts only an empty JSON object. The service labels unavailable or stale samples and attaches categorized radio events within two minutes of the receipt of a mark. If another sample is already available by the time the report is sent, the report can also include events just after the mark.
 
 SmokePing is Armin’s view of each route. Its five-minute intervals can average out a short glitch. A radio source can be off air during a Discord or Twitch show. Provider status can lag a regional or session problem. Suno, YouTube and AIU Uploader checks only measure how their public pages respond. Sign-in, media decode and upload success require separate evidence. Optional WebRTC imports include allowlisted metrics from supported streaming sites, with approximate timestamps labeled if the file lacks aligned timing.
+
+## Artemis and correlated reports
+
+The Linux checker posts to the same reports URL with a separately provisioned `X-Catnap-Collector-Key`. Use 32 random bytes represented by 64 lowercase hex digits. Store them in `telemetry/linux-upload-key` owned by `root:65532` with mode 0640. Forward this header only on the reports route. The Linux report uses its own bounded inbox capacity and a bounded ZIP stored privately with the receipt. Reads require local administration. Ordinary browser and Windows reports keep their existing path.
+
+The host collector also caches the AIU calendar on its existing schedule. Forward only GET and HEAD from `/theatre/stream-check/api/schedule` to `/schedule`. Its public response includes a show name, platform and scheduled start from the public calendar. The calendar publishes start times, so the checker suggests the latest relevant start within four hours. Times are interpreted as New York local time. An entered show name takes precedence.
+
+```sh
+docker exec catnap-stream-reports python /app/stream_reports.py events --minutes 120
+docker exec catnap-stream-reports python /app/stream_reports.py get RECEIPT_CODE
+docker exec catnap-stream-reports python /app/stream_reports.py archive RECEIPT_CODE /tmp/receipt.zip
+```
+
+Nearby marks from different receipts can be grouped within 90 seconds when their show and platform hints agree. A group's known reporter count uses short-lived random checker IDs. Reports from the same browser profile or Linux installation reuse its ID during the current 24-hour period. Older clients without an ID are counted separately as unidentified receipts. These groups represent likely overlaps.

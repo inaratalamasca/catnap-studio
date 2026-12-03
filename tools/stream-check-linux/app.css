@@ -1,0 +1,37 @@
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;color:#f6eeff;background:#130d20}
+*{box-sizing:border-box}
+body{margin:0}
+main{width:min(700px,calc(100% - 30px));margin:32px auto}
+header{display:flex;align-items:center;gap:14px;margin-bottom:24px}
+header img{border-radius:15px}
+header p{color:#dcb7ff;margin:0;font-size:.76rem;text-transform:uppercase;font-weight:800;letter-spacing:.1em}
+h1{font-size:clamp(1.6rem,5vw,2.55rem);margin:0;line-height:1.05;letter-spacing:-.05em}
+header span{margin-left:auto;font-size:.82rem;color:#ffce80;text-align:right}
+header span[data-state=good]{color:#75f3d2}
+header span[data-state=bad]{color:#ff94ad}
+.show{background:linear-gradient(110deg,#392451,#25193b);border:1px solid #6c5093;border-radius:14px;padding:16px;display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center}
+.show p{grid-column:1/-1;font-size:.83rem;color:#d8c4ed;margin:0}
+.show label{font-weight:800}
+input,select,button{font:inherit;color:inherit;background:#211632;border:1px solid #67488d;border-radius:8px;padding:8px;min-height:42px}
+input{width:100%;min-width:0}
+input::placeholder{color:#e5d3fb;opacity:1}
+button{cursor:pointer;font-weight:700;padding:9px 13px}
+button:disabled{opacity:.48;cursor:default}
+button:hover:enabled{background:#463266}
+h2{font-size:1.25rem;margin:20px 0 8px}
+.marks,.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.marks button{min-height:72px;background:#3a2755}
+.marks strong,.marks span{display:block}
+.marks strong{font-size:1.16rem}
+.marks span{font-size:.86rem;color:#d6c4e9;font-weight:500}
+.gauges{margin:14px 0}
+.gauges div{padding:8px 10px;border:1px solid #47365e;border-radius:8px;display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.gauges output{margin-left:auto;font-size:.85rem;font-weight:740;color:#75f3d2}
+meter{min-width:38px;width:35%}
+.actions{display:flex;gap:9px;flex-wrap:wrap}
+button.primary{background:#dcb7ff;color:#1b0d2d;border-color:#dcb7ff}
+button.primary:hover:enabled{background:#ead2ff}
+#status{display:block;margin-top:12px;font-weight:700}
+.fine{font-size:.86rem;color:#bfadd1;margin:5px 0}
+:focus-visible{outline:3px solid #75f3d2;outline-offset:3px}
+@media(max-width:525px){header img{width:46px;height:46px}.show{grid-template-columns:1fr auto}.show label{grid-column:1/-1}.marks{grid-template-columns:1fr}.marks button{min-height:50px}.gauges div{font-size:.78rem}}

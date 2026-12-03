@@ -14,8 +14,10 @@ import tempfile
 from urllib.error import HTTPError, URLError
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
-VERSION = "1.0.0"
-# 1.0.0: collect public service status, radio edge/source state, event classes, and SmokePing history.
+from aiu_schedule import refresh_schedule
+
+VERSION = "1.1.0"
+# 1.1.0: also keep a private cache of the public AIU calendar.
 MAX_JSON = 1024 * 1024
 MAX_EVENTS = 120
 LIVE_URL = "https://listen.catnapradio.com/radio/live.mp3"
@@ -246,6 +248,7 @@ def main():
     parser.add_argument("--group", type=int)
     args = parser.parse_args()
     report = collect()
+    refresh_schedule(args.output.with_name("aiu-schedule.json"), group=args.group)
     with tempfile.NamedTemporaryFile(dir=args.output.parent, prefix=".stream-health-", mode="w", delete=False) as f:
         temp = Path(f.name)
         try:
