@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#120d1f">
+  <title>Run Stream Check · Catnap Radio</title>
+  <meta name="description" content="Check your browser connection while streaming and save a report when the sound glitches.">
+  <link rel="canonical" href="https://catnapradio.com/theatre/stream-check/live/">
+  <link rel="icon" href="../../media/catnap-mark.png">
+  <link rel="stylesheet" href="../../theatre.css">
+  <link rel="stylesheet" href="../stream-check.css">
+  <script src="./stream-check.js" defer></script>
+</head>
+<body class="stream-page">
+  <a class="skip" href="#main">Skip to Stream Check</a>
+  <main id="main" class="stream-shell">
+    <header class="stream-header">
+      <div class="stream-brand">
+        <img src="../../media/catnap-mark.png" width="68" height="68" alt="">
+        <div><p>Catnap Radio</p><h1>Stream Check</h1></div>
+      </div>
+      <a href="../">Help &amp; downloads</a>
+    </header>
+    <section class="stream-banner" aria-live="polite" aria-atomic="true">
+      <h2 id="headline">Checking your stream</h2>
+      <p id="hint">Keep this open while you stream.</p>
+    </section>
+    <noscript><p>Turn on JavaScript to run this check, or open <a href="../">the downloads page</a>.</p></noscript>
+    <section class="stream-lights" aria-label="Connection checks">
+      <div class="stream-light" id="catnap-light" data-signal="waiting"><span class="stream-dot" aria-hidden="true"></span><div><h2>Web connection</h2><p id="catnap-value">Checking…</p></div></div>
+      <div class="stream-light" id="discord-light" data-signal="waiting"><span class="stream-dot" aria-hidden="true"></span><div><h2>Discord site</h2><p id="discord-value">Checking…</p></div></div>
+      <div class="stream-light" id="status-light" data-signal="waiting"><span class="stream-dot" aria-hidden="true"></span><div><h2>Discord status</h2><p id="status-value">Checking…</p></div></div>
+    </section>
+    <div class="stream-meter">
+      <div><label for="web-speed">Web reply time</label><output id="web-time">—</output></div>
+      <meter id="web-speed" min="0" max="1200" low="300" high="800" optimum="0" value="0" hidden>Waiting for a reading</meter>
+    </div>
+    <div class="stream-markers">
+      <button id="mark-local" type="button" disabled>I heard a glitch</button>
+      <button id="mark-listener" type="button" disabled>A listener heard a glitch</button>
+    </div>
+    <div class="stream-save">
+      <button id="save-report" class="button primary" type="button" disabled>Save report</button>
+      <output id="feedback" aria-live="polite">0 glitches marked</output>
+    </div>
+    <p class="stream-note">The browser checks web connections. Use the <a href="../#windows">Windows app</a> for CPU, memory and router pings.</p>
+  </main>
+</body>
+</html>
