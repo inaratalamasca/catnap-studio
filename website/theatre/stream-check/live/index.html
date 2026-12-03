@@ -10,7 +10,7 @@
   <link rel="icon" href="../../media/catnap-mark.png">
   <link rel="stylesheet" href="../../theatre.css">
   <link rel="stylesheet" href="../stream-check.css">
-  <script src="./stream-check.js" defer></script>
+  <script src="./stream-check.js?v=1.2.0" defer></script>
 </head>
 <body class="stream-page">
   <a class="skip" href="#main">Skip to Stream Check</a>
@@ -41,9 +41,11 @@
       <button id="mark-listener" type="button" disabled>A listener heard a glitch</button>
     </div>
     <div class="stream-save">
-      <button id="save-report" class="button primary" type="button" disabled>Save report</button>
+      <button id="send-report" class="button primary" type="button" disabled>Send report</button>
+      <button id="save-report" class="button outline" type="button" disabled>Save a copy</button>
       <output id="feedback" aria-live="polite">0 glitches marked</output>
     </div>
+    <p class="stream-note">Sent reports are private to Catnap support and kept for 14 days.</p>
     <p class="stream-note">The browser checks web connections. Use the <a href="../#windows">Windows app</a> for CPU, memory and router pings.</p>
   </main>
 </body>
