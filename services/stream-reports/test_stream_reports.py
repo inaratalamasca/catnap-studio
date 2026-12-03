@@ -1,12 +1,16 @@
+import base64
 import http.client
+from io import BytesIO
 from contextlib import closing
 from pathlib import Path
 import json
 import tempfile
 import threading
 import unittest
+import zipfile
 from unittest.mock import patch
 
+from aiu_schedule import current_slot, parse_calendar
 from stream_reports import Handler, Inbox, InboxFull, InvalidReport, ORIGIN, Server, normalize
 
 STAMP = "2026-12-03T01:28:12.345Z"
@@ -118,6 +122,81 @@ class InboxTests(unittest.TestCase):
         data["glitchMarks"][0]["contextId"] = context
         with patch("stream_reports.now_utc", return_value=400 + 4 * 3600):
             self.assertEqual(self.inbox.get(self.inbox.save(normalize(data)))["report"]["serverContext"], [])
+
+    def test_nearby_marks_require_distinct_checkers(self):
+        from datetime import datetime
+        now = int(datetime.fromisoformat(STAMP.replace("Z", "+00:00")).timestamp())
+        with patch("stream_reports.now_utc", return_value=now + 45):
+            one = browser_report()
+            one.update(platform="discord", reporterId="1" * 32)
+            a = self.inbox.save(normalize(one))
+            one["savedUtc"] = STAMP.replace("12.345", "13.345")
+            b = self.inbox.save(normalize(one))
+            event, = self.inbox.events(180, 10)
+            self.assertEqual(set(event["receipts"]), {a, b})
+            self.assertFalse(event["multipleReporters"])
+
+            one["reporterId"] = "2" * 32
+            c = self.inbox.save(normalize(one))
+            one["reporterId"] = "3" * 32
+            one["platform"] = "twitch"
+            other = self.inbox.save(normalize(one))
+            event, = self.inbox.get(c)["relatedEvents"]
+            self.assertEqual(set(event["receipts"]), {a, b, c})
+            self.assertEqual(event["reporters"], 2)
+            self.assertTrue(event["multipleReporters"])
+            self.assertEqual(self.inbox.get(other)["relatedEvents"], [])
+
+    def test_calendar_uses_eastern_start_and_no_account_ids(self):
+        from datetime import datetime
+        calendar = parse_calendar([{"day": "Wednesday", "event": "AI Garfunkel", "platform": "twitch",
+                                    "edt": "8:00 PM", "edtSub": "+ Day", "host_ids": "1234"}])
+        now = int(datetime.fromisoformat("2026-12-03T02:30:00+00:00").timestamp())
+        slot = current_slot({"slots": calendar}, now)
+        self.assertEqual(slot["name"], "AI Garfunkel")
+        self.assertEqual(datetime.fromtimestamp(slot["start"], datetime.fromisoformat(
+            "2026-12-03T02:30:00+00:00").tzinfo).isoformat(), "2026-12-03T01:00:00+00:00")
+        self.assertNotIn("1234", json.dumps(calendar))
+        self.assertIsNone(current_slot({"slots": calendar}, now, "discord"))
+
+    def test_linux_archive_has_auth_boundary_and_private_export(self):
+        self.inbox.key_file = self.inbox.path.with_name("linux-upload-key")
+        self.inbox.key_file.write_text("a" * 64 + "\n")
+        file = BytesIO()
+        with zipfile.ZipFile(file, "w", zipfile.ZIP_DEFLATED) as archive:
+            archive.writestr("session.json", "{}")
+            archive.writestr("mark-01.json", '{"wireplumber":"private data"}')
+        source = browser_report()
+        source["edition"] = "linux"
+        source["linuxArchive"] = base64.b64encode(file.getvalue()).decode()
+        source["glitchMarks"][0]["perspective"] = "host_audience"
+        source["glitchMarks"][0]["linuxSummary"] = {"audioNodes": 12}
+        body = json.dumps(source)
+        with Server(("127.0.0.1", 0), Handler) as server:
+            server.inbox = self.inbox
+            worker = threading.Thread(target=server.serve_forever, daemon=True)
+            worker.start()
+            try:
+                def submit(key):
+                    headers = {"Origin": ORIGIN, "Content-Type": "application/json"}
+                    if key:
+                        headers["X-Catnap-Collector-Key"] = key
+                    with closing(http.client.HTTPConnection("127.0.0.1", server.server_port, timeout=4)) as conn:
+                        conn.request("POST", "/reports", body, headers)
+                        response = conn.getresponse()
+                        return response.status, json.loads(response.read())
+                self.assertEqual(submit(None)[0], 403)
+                self.assertEqual(submit("b" * 64)[0], 403)
+                status, receipt = submit("a" * 64)
+                self.assertEqual(status, 201)
+                normal = self.inbox.get(receipt["code"])["report"]
+                self.assertNotIn("linuxArchive", normal)
+                self.assertEqual(normal["linuxArchiveBytes"], len(file.getvalue()))
+                self.assertEqual(self.inbox.get(receipt["code"], include_archive=True)["report"]["linuxArchive"],
+                                 source["linuxArchive"])
+            finally:
+                server.shutdown()
+                worker.join()
 
     def test_public_endpoint_accepts_only_writes(self):
         with Server(("127.0.0.1", 0), Handler) as server:

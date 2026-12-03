@@ -2,6 +2,10 @@
 """Catnap's private Stream Check inbox, with a write-only HTTP endpoint."""
 
 import argparse
+import base64
+import binascii
+from hmac import compare_digest
+from io import BytesIO
 from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
@@ -14,12 +18,20 @@ import re
 import secrets
 import sqlite3
 import time
+import zipfile
 
-VERSION = "1.1.0"
-# 1.1.0: listener symptoms, optional browser metrics, and private mark-time context.
+from aiu_schedule import current_slot, read_schedule, show_name
+from incident_index import find_events, index_report, install_index
+
+VERSION = "1.2.0"
+# 1.2.0: accept the Linux checker, annotate marks with the AIU schedule, and find related reports.
+MAX_LINUX_ZIP = 2_000_000
+MAX_LINUX_UNPACKED = 32 * 1024 * 1024
 MAX_BODY = 4 * 1024 * 1024
 MAX_STORED_BYTES = 128 * 1024 * 1024
 MAX_REPORTS = 256
+MAX_LINUX_REPORTS = 64
+MAX_LINUX_STORED_BYTES = 32 * 1024 * 1024
 RETENTION_DAYS = 14
 ORIGIN = "https://catnapradio.com"
 MARK_RETENTION = 3 * 3600
@@ -30,6 +42,7 @@ LOG_WINDOW_SECONDS = 120
 SYMPTOMS = ("dropout", "speed", "garble", "no_sound", "other")
 LAST_CHANGES = ("left_fullscreen", "entered_fullscreen", "switched_view", "rejoined", "cleared", "other")
 PLATFORMS = ("unknown", "catnap", "discord", "twitch", "other")
+PERSPECTIVES = ("host_self", "host_audience", "listener_self")
 NETWORK_TYPES = ("slow-2g", "2g", "3g", "4g")
 RTC_METRICS = {
     "jitter", "packetsLost", "packetsReceived", "packetsSent", "concealedSamples",
@@ -273,25 +286,63 @@ def rtc_readings(values):
     return result
 
 
-def normalize_mark(value, browser):
+def linux_summary(value):
+    row = mapping(value)
+    fields = {"cpuPct": 100, "memoryPct": 100, "cloudPingMs": 10000, "routerPingMs": 10000,
+              "pipewireErrors": 10**12, "audioNodes": 10000, "logWarnings": 10000}
+    return {field: number(row.get(field), maximum, nullable=True) for field, maximum in fields.items()}
+
+
+def normalize_mark(value, edition):
     mark = mapping(value)
     result = {
-        **sample_stamp(mark, browser=browser),
+        **sample_stamp(mark, browser=edition == "browser"),
         "heardBy": choice(mark.get("heardBy"), ("host", "listener")),
     }
-    if browser:
+    if edition == "linux":
+        result["perspective"] = choice(mark.get("perspective"), PERSPECTIVES)
+        result["linuxSummary"] = linux_summary(mark.get("linuxSummary", {}))
+    if edition in ("browser", "linux"):
+        if mark.get("platform") is not None:
+            result["platform"] = choice(mark["platform"], PLATFORMS)
+        if edition == "linux" and (name := show_name(mark.get("show"))):
+            result["show"] = name
         if mark.get("symptom") is not None:
             result["symptom"] = choice(mark["symptom"], SYMPTOMS)
         if mark.get("contextId") is not None:
             result["contextId"] = match(mark["contextId"], SNAPSHOT_ID, 32)
-        if mark.get("browserDetail") is not None:
+        if edition == "browser" and mark.get("browserDetail") is not None:
             result["browserDetail"] = browser_detail(mark["browserDetail"])
     return result
 
 
+def linux_archive(value):
+    maximum = (MAX_LINUX_ZIP + 2) // 3 * 4
+    if not isinstance(value, str) or len(value) > maximum:
+        raise InvalidReport("Invalid Linux archive size.")
+    try:
+        archive = base64.b64decode(value, validate=True)
+        if len(archive) > MAX_LINUX_ZIP or not archive.startswith(b"PK\x03\x04"):
+            raise InvalidReport("Invalid Linux archive.")
+        with zipfile.ZipFile(BytesIO(archive)) as src:
+            entries = src.infolist()
+            if not 1 <= len(entries) <= 9 or sum(entry.file_size for entry in entries) > MAX_LINUX_UNPACKED:
+                raise InvalidReport("Invalid Linux archive contents.")
+            names = {entry.filename for entry in entries}
+            if len(names) != len(entries) or "session.json" not in names:
+                raise InvalidReport("Invalid Linux archive names.")
+            for entry in entries:
+                if (not re.fullmatch(r"session\.json|mark-[0-9]{2}\.json", entry.filename)
+                        or entry.flag_bits & 1 or entry.compress_type != zipfile.ZIP_DEFLATED):
+                    raise InvalidReport("Invalid Linux archive entry.")
+    except (binascii.Error, zipfile.BadZipFile, NotImplementedError) as error:
+        raise InvalidReport("Invalid Linux archive.") from error
+    return value
+
+
 def normalize(value):
     source = mapping(value)
-    edition = choice(source.get("edition"), ("browser", "windows"))
+    edition = choice(source.get("edition"), ("browser", "windows", "linux"))
     result = {
         "edition": edition,
         "version": match(source.get("version"), re.compile(r"[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}"), 11),
@@ -299,17 +350,22 @@ def normalize(value):
         "savedUtc": timestamp(source.get("savedUtc")),
         "glitchMarks": [],
     }
-    result["glitchMarks"] = [normalize_mark(mark, edition == "browser")
+    result["glitchMarks"] = [normalize_mark(mark, edition)
                              for mark in items(source.get("glitchMarks"), 512)]
+    if edition in ("browser", "linux"):
+        result["platform"] = choice(source.get("platform", "unknown"), PLATFORMS)
+        if source.get("reporterId") is not None:
+            result["reporterId"] = match(source["reporterId"], SNAPSHOT_ID, 32)
     if edition == "browser":
         result["role"] = choice(source.get("role", "host"), ("host", "listener"))
-        result["platform"] = choice(source.get("platform", "unknown"), PLATFORMS)
         result["readings"] = browser_readings(source)
         if source.get("lastChange") is not None:
             result["lastChange"] = choice(source["lastChange"], LAST_CHANGES)
         if source.get("webRtc") is not None:
             result["webRtc"] = rtc_readings(source["webRtc"])
-    else:
+    elif edition == "linux":
+        result["linuxArchive"] = linux_archive(source.get("linuxArchive"))
+    elif edition == "windows":
         result["system"] = match(source.get("system"), WINDOWS_INFO, 90)
         result["samples"] = [windows_sample(r) for r in items(source.get("samples"), 3605)]
         result["services"] = [windows_site(r) for r in items(source.get("services"), 512)]
@@ -333,6 +389,8 @@ class Inbox:
     def __init__(self, directory, telemetry=None):
         self.path = Path(directory) / "reports.sqlite3"
         self.telemetry = Path(telemetry) if telemetry else None
+        self.schedule_file = self.telemetry.with_name("aiu-schedule.json") if self.telemetry else None
+        self.key_file = self.telemetry.with_name("linux-upload-key") if self.telemetry else None
         with closing(self.connect()) as db:
             db.execute("PRAGMA auto_vacuum=INCREMENTAL")
             db.execute("""
@@ -348,13 +406,32 @@ class Inbox:
                 )
             """)
             db.execute("CREATE INDEX IF NOT EXISTS captured ON mark_context(captured)")
+            install_index(db)
             db.commit()
 
     def connect(self):
         db = sqlite3.connect(self.path, timeout=4)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA secure_delete=ON")
+        db.execute("PRAGMA foreign_keys=ON")
         return db
+
+    def accepts_collector(self, supplied):
+        if not self.key_file or not supplied or re.fullmatch(r"[a-f0-9]{64}", supplied) is None:
+            return False
+        try:
+            with self.key_file.open() as handle:
+                expected = handle.read(128).strip()
+        except OSError:
+            return False
+        return compare_digest(expected, supplied)
+
+    def calendar(self):
+        return read_schedule(self.schedule_file) if self.schedule_file else {}
+
+    def events(self, minutes, limit, receipt=None):
+        with closing(self.connect()) as db:
+            return find_events(db, now_utc() - minutes * 60, limit, receipt)
 
     def expire(self):
         with closing(self.connect()) as db, db:
@@ -437,15 +514,28 @@ class Inbox:
             found = db.execute("SELECT code FROM reports WHERE digest = ?", (digest,)).fetchone()
             if found is not None:
                 return found["code"]
-            body = self.encode(self.attach_context(db, report))
-            count, used = db.execute("SELECT COUNT(*), COALESCE(SUM(length(body)), 0) FROM reports").fetchone()
-            if count >= MAX_REPORTS or used + len(body) > MAX_STORED_BYTES:
+            report = self.attach_context(db, report)
+            body = self.encode(report)
+            linux = report["edition"] == "linux"
+            max_reports = MAX_LINUX_REPORTS if linux else MAX_REPORTS
+            max_bytes = MAX_LINUX_STORED_BYTES if linux else MAX_STORED_BYTES
+            count, used = db.execute(
+                "SELECT COUNT(*), COALESCE(SUM(length(body)), 0) FROM reports WHERE (edition = 'linux') = ?",
+                (linux,),
+            ).fetchone()
+            if count >= max_reports or used + len(body) > max_bytes:
                 raise InboxFull
             code = secrets.token_hex(5).upper()
             while db.execute("SELECT 1 FROM reports WHERE code = ?", (code,)).fetchone():
                 code = secrets.token_hex(5).upper()
+            received = now_utc()
             db.execute("INSERT INTO reports VALUES (?, ?, ?, ?, ?, ?)",
-                       (code, now_utc(), digest, report["edition"], len(report["glitchMarks"]), body))
+                       (code, received, digest, report["edition"], len(report["glitchMarks"]), body))
+            shows = index_report(db, code, report, received, self.calendar())
+            if shows:
+                annotated = self.encode({**report, "scheduledShows": shows})
+                if len(annotated) <= MAX_BODY and used + len(annotated) <= max_bytes:
+                    db.execute("UPDATE reports SET body = ? WHERE code = ?", (annotated, code))
         return code
 
     def recent(self, limit):
@@ -454,12 +544,17 @@ class Inbox:
                 "SELECT code, received, edition, marks FROM reports ORDER BY received DESC, rowid DESC LIMIT ?", (limit,)
             )]
 
-    def get(self, code):
+    def get(self, code, include_archive=False):
         with closing(self.connect()) as db:
             row = db.execute("SELECT * FROM reports WHERE code = ?", (code.upper(),)).fetchone()
         if row is None:
             return None
-        return {**self.summary(row), "report": json.loads(row["body"])}
+        report = json.loads(row["body"])
+        if not include_archive and "linuxArchive" in report:
+            b64 = report.pop("linuxArchive")
+            report["linuxArchiveBytes"] = len(b64) // 4 * 3 - b64.count("=", -2)
+        return {**self.summary(row), "report": report,
+                "relatedEvents": self.events(14 * 1440, 10, row["code"])}
 
     @staticmethod
     def summary(row):
@@ -498,6 +593,9 @@ class Handler(BaseHTTPRequestHandler):
                 if value != {}:
                     raise InvalidReport("Unexpected mark data.")
                 return self.respond(201, {"contextId": self.server.inbox.capture_mark()})
+            if isinstance(value, dict) and value.get("edition") == "linux":
+                if not self.server.inbox.accepts_collector(self.headers.get("X-Catnap-Collector-Key")):
+                    return self.respond(403, {"error": "collector_key_required"})
             code = self.server.inbox.save(normalize(value))
         except (ValueError, UnicodeError, RecursionError):
             return self.respond(422, {"error": "invalid_report"})
@@ -506,6 +604,9 @@ class Handler(BaseHTTPRequestHandler):
         return self.respond(201, {"code": code})
 
     def do_GET(self):  # noqa: N802
+        if self.path == "/schedule" and self.command in ("GET", "HEAD"):
+            slot = current_slot(self.server.inbox.calendar(), now_utc())
+            return self.respond(200, {"scheduled": slot})
         self.respond(405, {"error": "post_only"})
 
     do_HEAD = do_GET
@@ -544,6 +645,12 @@ def main():
     recent.add_argument("--limit", type=int, default=5)
     get = commands.add_parser("get")
     get.add_argument("code")
+    archive = commands.add_parser("archive")
+    archive.add_argument("code")
+    archive.add_argument("path", type=Path)
+    events = commands.add_parser("events")
+    events.add_argument("--minutes", type=int, default=180)
+    events.add_argument("--limit", type=int, default=20)
     args = parser.parse_args()
 
     os.umask(0o077)
@@ -561,12 +668,22 @@ def main():
     elif args.command == "recent":
         inbox.expire()
         print(json.dumps(inbox.recent(max(1, min(30, args.limit))), indent=2))
+    elif args.command == "events":
+        inbox.expire()
+        print(json.dumps(inbox.events(max(1, min(14 * 1440, args.minutes)), max(1, min(100, args.limit))), indent=2))
     else:
         inbox.expire()
-        found = inbox.get(args.code)
+        found = inbox.get(args.code, include_archive=args.command == "archive")
         if found is None:
             parser.exit(1, "Report not found or expired.\n")
-        print(json.dumps(found, indent=2))
+        if args.command == "archive":
+            data = found["report"].get("linuxArchive")
+            if data is None:
+                parser.exit(1, "This report has no Linux archive.\n")
+            with args.path.open("xb") as f:
+                f.write(base64.b64decode(data))
+        else:
+            print(json.dumps(found, indent=2))
 
 
 if __name__ == "__main__":
