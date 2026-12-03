@@ -1,5 +1,6 @@
 import http.client
 from contextlib import closing
+from pathlib import Path
 import json
 import tempfile
 import threading
@@ -66,6 +67,58 @@ class InboxTests(unittest.TestCase):
         self.inbox.expire()
         self.assertIsNone(self.inbox.get(first))
 
+    def test_listener_report_keeps_sanitized_mark_context(self):
+        sampled = 1796268270
+        path = self.inbox.path.with_name("snapshot.json")
+        self.inbox.telemetry = path
+        health = {
+            "collected_at": sampled,
+            "radio": {"radio_source": {"state": "live"}},
+            "radio_logs": {"radio_source": {"available": True, "events": [
+                {"at": sampled - 300, "kind": "source_connected"},
+                {"at": sampled - 10, "kind": "buffer_or_loss"},
+            ]}},
+        }
+        path.write_text(json.dumps(health))
+        with patch("stream_reports.now_utc", return_value=sampled + 10):
+            context = self.inbox.capture_mark()
+        health["collected_at"] = sampled + 45
+        health["radio_logs"]["radio_source"]["events"].append(
+            {"at": sampled + 25, "kind": "source_disconnected"}
+        )
+        path.write_text(json.dumps(health))
+        data = browser_report()
+        data.update(version="1.3.0", role="listener", platform="discord", lastChange="left_fullscreen")
+        data["glitchMarks"][0].update(symptom="garble", contextId=context)
+        data["webRtc"] = [{
+            "type": "inbound-rtp", "track": 1, "media": "audio", "timestampBasis": "sampled",
+            "metric": "packetsLost", "samples": [[sampled * 1000, -1]],
+            "url": "https://discord.com/private-channel",
+        }]
+        report = normalize(data)
+        with patch("stream_reports.now_utc", return_value=sampled + 50):
+            code = self.inbox.save(report)
+        saved = self.inbox.get(code)["report"]
+        mark, = saved["serverContext"]
+        self.assertEqual((mark["markIndex"], mark["marked_at"], mark["state"]), (0, sampled + 10, "sampled"))
+        self.assertEqual(saved["glitchMarks"][0]["symptom"], "garble")
+        self.assertEqual(saved["lastChange"], "left_fullscreen")
+        self.assertEqual(mark["radio_logs"]["radio_source"]["events"], [{"at": sampled - 10, "kind": "buffer_or_loss"}])
+        self.assertEqual(mark["followup_radio_logs"]["radio_source"]["events"][-1]["kind"], "source_disconnected")
+        self.assertNotIn("private-channel", json.dumps(saved))
+
+    def test_stale_or_expired_mark(self):
+        path = self.inbox.path.with_name("snapshot.json")
+        self.inbox.telemetry = path
+        path.write_text(json.dumps({"collected_at": 100, "radio_logs": {}}))
+        with patch("stream_reports.now_utc", return_value=400):
+            self.assertEqual(self.inbox.read_telemetry(400), {"state": "stale", "collected_at": 100})
+            context = self.inbox.capture_mark()
+        data = browser_report()
+        data["glitchMarks"][0]["contextId"] = context
+        with patch("stream_reports.now_utc", return_value=400 + 4 * 3600):
+            self.assertEqual(self.inbox.get(self.inbox.save(normalize(data)))["report"]["serverContext"], [])
+
     def test_public_endpoint_accepts_only_writes(self):
         with Server(("127.0.0.1", 0), Handler) as server:
             server.inbox = self.inbox
@@ -78,6 +131,14 @@ class InboxTests(unittest.TestCase):
                         response = conn.getresponse()
                         return response.status, response.read()
 
+                self.assertEqual(request("POST", "/marks", "https://example.org", "{}")[0], 403)
+                self.assertEqual(request("POST", "/marks", ORIGIN, '{"arbitrary":1}')[0], 422)
+                status, data = request("POST", "/marks", ORIGIN, "{}")
+                self.assertEqual(status, 201)
+                result = json.loads(data)
+                self.assertEqual(set(result), {"contextId"})
+                self.assertRegex(result["contextId"], r"^[a-f0-9]{32}$")
+                self.assertEqual(request("GET", "/marks", ORIGIN)[0], 405)
                 payload = json.dumps(browser_report())
                 self.assertEqual(request("POST", "/reports", "https://example.org", payload)[0], 403)
                 status, data = request("POST", "/reports", ORIGIN, payload)

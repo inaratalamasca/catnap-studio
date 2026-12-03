@@ -1,8 +1,10 @@
 'use strict';
 
-// Change summary 1.2.0: send an optional report to the private Catnap inbox.
-const VERSION = '1.2.0';
+// Change summary 1.3.0: host and listener views, glitch symptoms, and optional call statistics.
+const VERSION = '1.3.0';
 const INBOX = '../api/reports';
+const MARKS_API = '../api/marks';
+const MAX_MARKS = 512;
 const SUBMIT_TIMEOUT_MS = 15000;
 const CAPTURE_LIMIT_MS = 2 * 60 * 60 * 1000;
 const REQUEST_TIMEOUT_MS = 4000;
@@ -11,14 +13,20 @@ const STATUS_VALUES = new Set(['operational', 'degraded_performance', 'partial_o
 const started = new Date();
 const startTick = performance.now();
 const probes = [
-  { id: 'catnap', url: './probe.txt', name: 'Catnap web probe', period: 5000, readings: [] },
+  { id: 'catnap', url: '../live/probe.txt', name: 'Catnap web probe', period: 5000, readings: [] },
   { id: 'discord', url: 'https://discord.com/api/v10/gateway', name: 'Discord public API', period: 15000, readings: [] },
   { id: 'status', url: 'https://discordstatus.com/api/v2/summary.json', name: 'Discord status feed', period: 60000, readings: [] }
 ];
 const marks = [];
 const timers = [];
+const markRequests = new Set();
 let pendingReport;
+let webRtc = [];
+let lastVisibleTick = performance.now();
+let lastTabLag = null;
 const byId = id => document.getElementById(id);
+const role = document.body.dataset.role === 'listener' ? 'listener' : 'host';
+const markHint = 'Mark a glitch if you hear one.';
 
 function stamp() {
   return { time: new Date().toISOString(), elapsedMs: Math.round(performance.now() - startTick), tabVisible: !document.hidden };
@@ -37,6 +45,7 @@ function discordComponents(body) {
 async function probe(target) {
   if (target.inFlight || performance.now() - startTick >= CAPTURE_LIMIT_MS) return;
   target.inFlight = true;
+  target.lastStarted = performance.now();
   const reading = stamp();
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
@@ -102,26 +111,26 @@ function render() {
   meter.value = time ?? 0;
   byId('web-time').textContent = time === null ? '—' : time + ' ms';
 
-  let title = 'Checking your stream';
-  let hint = 'Keep this open while you stream.';
+  let title = 'Checking your connection';
+  let hint = role === 'listener' ? 'Keep this open while you listen.' : 'Keep this open while you stream.';
   if (webLight[0] === 'bad') {
     title = 'The web check can’t connect';
     hint = 'See if other websites still open.';
   } else if (statusLight[0] === 'bad' || statusLight[0] === 'warn' && statusLight[1] === 'Trouble reported') {
     title = 'Discord reports trouble';
-    hint = 'Mark a glitch if the audio cuts out.';
+    hint = markHint;
   } else if (webLight[0] === 'warn') {
     title = 'Web replies are uneven';
-    hint = 'Mark a glitch if the audio cuts out.';
+    hint = markHint;
   } else if ([webLight, discordLight, statusLight].every(light => light[0] === 'good')) {
-    title = 'Looks steady';
-    hint = 'Keep streaming. Mark a glitch if you hear one.';
+    title = 'Web checks look steady';
+    hint = markHint;
   } else if (discordLight[0] === 'warn') {
     title = 'The Discord site check missed';
-    hint = 'Mark a glitch if the audio cuts out.';
+    hint = markHint;
   } else if (webLight[0] === 'good' && statusLight[0] === 'warn') {
-    title = 'Keep streaming';
-    hint = 'Mark a glitch if the audio cuts out.';
+    title = 'Web check looks steady';
+    hint = markHint;
   }
   if (performance.now() - startTick >= CAPTURE_LIMIT_MS) {
     title = 'Check finished';
@@ -131,10 +140,52 @@ function render() {
   if (byId('hint').textContent !== hint) byId('hint').textContent = hint;
 }
 
+function extraBrowserDetail() {
+  const net = navigator.connection;
+  return {
+    online: navigator.onLine,
+    effectiveType: ['slow-2g', '2g', '3g', '4g'].includes(net?.effectiveType) ? net.effectiveType : null,
+    rttMs: net?.rtt ?? null,
+    downlinkMbps: net?.downlink ?? null,
+    saveData: net?.saveData ?? null,
+    recentTabLagMs: document.hidden ? null : lastTabLag
+  };
+}
+
+async function captureContext(entry) {
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 4500);
+  try {
+    const response = await fetch(MARKS_API, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{}',
+      credentials: 'omit', redirect: 'error', signal: controller.signal
+    });
+    if (response.ok) {
+      const result = await response.json();
+      if (/^[a-f0-9]{32}$/.test(result.contextId)) entry.contextId = result.contextId;
+    }
+  } catch {
+    // Keep the local mark even if the server cannot add context.
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 function mark(who) {
+  if (marks.length >= MAX_MARKS || performance.now() - startTick >= CAPTURE_LIMIT_MS) return;
   pendingReport = null;
-  marks.push({ ...stamp(), heardBy: who });
-  byId('feedback').textContent = marks.length + (marks.length === 1 ? ' glitch marked' : ' marked. Click Send report.');
+  const entry = { ...stamp(), heardBy: who };
+  const symptom = document.querySelector('input[name="symptom"]:checked');
+  if (symptom) entry.symptom = symptom.value;
+  if (byId('browser-detail').checked) entry.browserDetail = extraBrowserDetail();
+  marks.push(entry);
+  const request = captureContext(entry);
+  markRequests.add(request);
+  request.finally(() => markRequests.delete(request));
+  for (const target of probes) {
+    if (performance.now() - (target.lastStarted ?? 0) >= target.period * 0.8) probe(target);
+  }
+  byId('feedback').textContent = marks.length + (marks.length === 1 ? ' glitch marked.' : ' glitches marked.') + ' Click Send report.';
 }
 
 function buildReport() {
@@ -142,6 +193,10 @@ function buildReport() {
     tool: 'Catnap Radio Stream Check',
     edition: 'browser',
     version: VERSION,
+    role,
+    platform: byId('platform')?.value ?? 'unknown',
+    ...(byId('change')?.value ? { lastChange: byId('change').value } : {}),
+    ...(webRtc.length ? { webRtc } : {}),
     startedUtc: started.toISOString(),
     savedUtc: new Date().toISOString(),
     glitchMarks: marks,
@@ -149,7 +204,8 @@ function buildReport() {
     lastLights: lights(),
     limits: ['HTTPS response times, not ICMP ping or stream transport.',
       'The browser cannot read system CPU, RAM, router ping or audio devices.',
-      'Background tabs can take longer between checks. A published Discord status can lag problems.'],
+      'Background tabs can take longer between checks. A published Discord status can lag problems.',
+      'Nearby server readings and SmokePing history are attached only to reports sent to Catnap. They describe the Catnap server’s connection.'],
     howToRead: 'Compare each glitch with nearby HTTPS samples. Look at host vs listener marks. Identify the strongest pattern, say what cannot be ruled out, and suggest one next test that distinguishes the likely causes.'
   };
 }
@@ -170,6 +226,7 @@ async function sendReport() {
   const button = byId('send-report');
   button.disabled = true;
   byId('feedback').textContent = 'Sending report…';
+  await Promise.allSettled(markRequests);
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), SUBMIT_TIMEOUT_MS);
   // Keep the same snapshot on a retry so a lost response cannot leave a duplicate.
@@ -198,9 +255,41 @@ async function sendReport() {
 }
 
 byId('send-report').addEventListener('click', sendReport);
-byId('mark-local').addEventListener('click', () => mark('host'));
+byId('mark-local')?.addEventListener('click', () => mark('host'));
 byId('mark-listener').addEventListener('click', () => mark('listener'));
 byId('save-report').addEventListener('click', saveReport);
+for (const id of ['platform', 'change']) {
+  byId(id)?.addEventListener('change', () => { pendingReport = null; });
+}
+byId('rtc-file').addEventListener('change', async event => {
+  const file = event.target.files[0];
+  const output = byId('rtc-feedback');
+  webRtc = [];
+  pendingReport = null;
+  output.textContent = file ? 'Reading the call stats…' : '';
+  if (!file) return;
+  let series = [];
+  try {
+    series = await readWebRtcDump(file, marks);
+  } catch {
+    if (event.target.files[0] === file) output.textContent = 'Couldn’t open this file. You can still send the report.';
+    return;
+  }
+  if (event.target.files[0] !== file) return;
+  webRtc = series;
+  pendingReport = null;
+  output.textContent = series.length ? 'Call stats added.' : 'No supported call stats found. You can still send the report.';
+});
+timers.push(setInterval(() => {
+  const now = performance.now();
+  lastTabLag = !document.hidden && byId('browser-detail').checked
+    ? Math.min(600000, Math.max(0, Math.round(now - lastVisibleTick - 1000))) : null;
+  lastVisibleTick = now;
+}, 1000));
+document.addEventListener('visibilitychange', () => {
+  lastVisibleTick = performance.now();
+  lastTabLag = null;
+});
 for (const button of document.querySelectorAll('button:disabled')) button.disabled = false;
 for (const target of probes) {
   probe(target);
@@ -209,6 +298,8 @@ for (const target of probes) {
 for (const event of ['online', 'offline']) window.addEventListener(event, render);
 setTimeout(() => {
   for (const timer of timers) clearInterval(timer);
-  byId('mark-local').disabled = byId('mark-listener').disabled = true;
+  for (const id of ['mark-local', 'mark-listener']) {
+    if (byId(id)) byId(id).disabled = true;
+  }
   render();
 }, CAPTURE_LIMIT_MS);

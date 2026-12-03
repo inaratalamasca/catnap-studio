@@ -4,23 +4,24 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#120d1f">
-  <title>Run Stream Check · Catnap Radio</title>
+  <title>Host Stream Check · Catnap Radio</title>
   <meta name="description" content="Check your browser connection while streaming and save a report when the sound glitches.">
   <link rel="canonical" href="https://catnapradio.com/theatre/stream-check/live/">
   <link rel="icon" href="../../media/catnap-mark.png">
   <link rel="stylesheet" href="../../theatre.css">
-  <link rel="stylesheet" href="../stream-check.css">
-  <script src="./stream-check.js?v=1.2.0" defer></script>
+  <link rel="stylesheet" href="../stream-check.css?v=1.3.0">
+  <script src="../live/webrtc-details.js?v=1.3.0" defer></script>
+  <script src="../live/stream-check.js?v=1.3.0" defer></script>
 </head>
-<body class="stream-page">
+<body class="stream-page" data-role="host">
   <a class="skip" href="#main">Skip to Stream Check</a>
   <main id="main" class="stream-shell">
     <header class="stream-header">
       <div class="stream-brand">
         <img src="../../media/catnap-mark.png" width="68" height="68" alt="">
-        <div><p>Catnap Radio</p><h1>Stream Check</h1></div>
+        <div><p>Catnap Radio</p><h1>Host Check</h1></div>
       </div>
-      <a href="../">Help &amp; downloads</a>
+      <nav class="stream-nav" aria-label="Stream Check"><a href="../listener/">Listener Check</a><a href="../">Help &amp; downloads</a></nav>
     </header>
     <section class="stream-banner" aria-live="polite" aria-atomic="true">
       <h2 id="headline">Checking your stream</h2>
@@ -45,6 +46,13 @@
       <button id="save-report" class="button outline" type="button" disabled>Save a copy</button>
       <output id="feedback" aria-live="polite">0 glitches marked</output>
     </div>
+    <details class="stream-options">
+      <summary>Optional extra checks</summary>
+      <label class="stream-option"><input type="checkbox" id="browser-detail"> Include extra browser readings when I mark a glitch</label>
+      <p>For Discord in Chrome or Edge, open <code>chrome://webrtc-internals</code> or <code>edge://webrtc-internals</code> in a separate tab before joining. After the glitch, use <strong>Create a WebRTC-Internals dump</strong> to download the WebRTC-Internals dump. Choose that file below to add connection numbers. The raw file stays here.</p>
+      <label class="stream-file">Add a call stats file <input type="file" id="rtc-file" accept=".json,.gz,.txt"></label>
+      <output id="rtc-feedback" aria-live="polite"></output>
+    </details>
     <p class="stream-note">Sent reports are private to Catnap support and kept for 14 days.</p>
     <p class="stream-note">The browser checks web connections. Use the <a href="../#windows">Windows app</a> for CPU, memory and router pings.</p>
   </main>
