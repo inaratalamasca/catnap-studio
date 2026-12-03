@@ -66,6 +66,9 @@ if [[ "$artemis" -eq 1 ]]; then
 fi
 if command -v update-desktop-database >/dev/null; then update-desktop-database "$apps"; fi
 if command -v xdg-mime >/dev/null; then
-    xdg-mime default catnap-stream-check.desktop x-scheme-handler/catnap-stream-check
+    mkdir -p -- "${XDG_CONFIG_HOME:-"$HOME/.config"}"
+    # Use the freedesktop association writer on KDE 6, where qtpaths is named qtpaths6.
+    XDG_CURRENT_DESKTOP=X-Generic KDE_SESSION_VERSION=0 xdg-mime default \
+        catnap-stream-check.desktop x-scheme-handler/catnap-stream-check
 fi
 printf 'Catnap Stream Check %s installed. Open it from the app menu.\n' "$SCRIPT_VERSION"
