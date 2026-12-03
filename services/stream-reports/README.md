@@ -46,3 +46,30 @@ docker exec catnap-stream-reports python /app/stream_reports.py archive RECEIPT_
 ```
 
 Nearby marks from different receipts can be grouped within 90 seconds when their show and platform hints agree. A group's known reporter count uses short-lived random checker IDs. Reports from the same browser profile or Linux installation reuse its ID during the current 24-hour period. Older clients without an ID are counted separately as unidentified receipts. These groups represent likely overlaps.
+
+## Local report watcher
+
+Run `watch_stream_reports.py` beside the report service on Armin. Give it a dedicated
+private `watch` directory beside the existing `data` directory. Run the scan once a
+minute under Unraid's cron with an overlap lock.
+
+```sh
+python3 -B watch_stream_reports.py --data ./watch scan --inbox /mnt/user/Annex/Reading-Room/Mailboxes/Jah/Inbox
+python3 -B watch_stream_reports.py --data ./watch pending
+python3 -B watch_stream_reports.py --data ./watch status
+python3 -B watch_stream_reports.py --data ./watch ack ALERT_ID
+```
+
+The watcher opens the report database read-only and keeps a separate private queue.
+It files one plain Markdown note per qualifying finding in the existing Jah inbox.
+The scanner looks at the last three hours. It flags nearby compatible marks from
+different checker IDs, a relevant published media outage near a mark, repeated
+failed Catnap web probes after a normal baseline, or a coincident Windows audio
+device change. A single symptom submission or a repeat from the same checker does
+not establish a shared incident. Two checker IDs can belong to one person.
+
+The notes contain timestamps, receipt codes, bounded evidence and a follow-up
+check. Raw Linux archives, submitted show text, reporter IDs and upload keys stay
+out of the notes. A mailbox failure leaves the record queued for retry. The
+reviewer can acknowledge a finding separately from filing; acknowledgment does
+not touch the original receipts or the Annex reader's files.
