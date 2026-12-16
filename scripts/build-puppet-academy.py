@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build Puppet Academy galleries and detail pages from the curated catalog.
 
-Version 1.0.0. Uses ImageMagick for web-format exports; originals stay untouched.
+Version 1.0.1. Uses ImageMagick for web-format exports; originals stay untouched.
 Pass --library to import/update artwork, or omit it to rebuild existing media.
 """
 from __future__ import annotations
@@ -18,7 +18,7 @@ import subprocess
 import unicodedata
 from urllib.parse import urlsplit
 
-SCRIPT_VERSION = '1.0.0'
+SCRIPT_VERSION = '1.0.1'
 ROOT = Path(__file__).resolve().parents[1]
 SITE = ROOT / 'website'
 ACADEMY = SITE / 'puppet-academy'
@@ -127,12 +127,12 @@ def document(title, description, path, image, active, body):
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{esc(title)} · Puppet Academy · Catnap Radio</title>
   <meta name="description" content="{esc(description)}">
-  <meta name="theme-color" content="#4b2066">
+  <meta name="theme-color" content="#080812">
   <meta property="og:type" content="website"><meta property="og:title" content="{esc(title)} · Puppet Academy">
   <meta property="og:description" content="{esc(description)}"><meta property="og:url" content="{ORIGIN}{path}">
   <meta property="og:image" content="{ORIGIN}{image}"><meta name="twitter:card" content="summary_large_image">
   <link rel="canonical" href="{ORIGIN}{path}"><link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="{BASE}/academy.css"><link rel="stylesheet" href="{BASE}/catalog.css?v=1">
+  <link rel="stylesheet" href="{BASE}/academy.css?v=2"><link rel="stylesheet" href="{BASE}/catalog.css?v=2">
 </head>
 <body class="catalog-page">
 <a class="skip" href="#main">Skip to the good stuff</a>
@@ -255,9 +255,12 @@ def detail_pages(data, media):
 def update_guide(data, media):
     path = ACADEMY / 'index.html'
     text = path.read_text()
-    css = f'<link rel="stylesheet" href="{BASE}/catalog.css?v=1">'
-    if css not in text:
-        text = text.replace('</head>', '  ' + css + '\n</head>')
+    for sheet in ('academy', 'catalog'):
+        css = f'<link rel="stylesheet" href="{BASE}/{sheet}.css?v=2">'
+        pattern = rf'<link rel="stylesheet" href="(?:{BASE}/)?{sheet}\.css(?:\?v=[^"]*)?">'
+        text, count = re.subn(pattern, css, text)
+        if not count:
+            text = text.replace('</head>', '  ' + css + '\n</head>')
     new_nav = re.search(r'<nav class="academy-nav".*?</nav>', header('academy'), re.S).group()
     text, count = re.subn(r'<nav(?: class="academy-nav")? aria-label="Puppet Academy">.*?</nav>', new_nav, text, flags=re.S)
     assert count == 1, 'Could not locate the guide navigation'
