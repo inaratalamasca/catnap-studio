@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#100c1b">
-<title>Install Catnap Theatre Host</title><meta name="description" content="Install Catnap Theatre Host 0.11.3 for AIU Inbox shows, Suno MCP sync, Radio, Discord announcements and playlist replay.">
+<title>Install Catnap Theatre Host</title><meta name="description" content="Install Catnap Theatre Host 0.13.6 for word-synced lyrics, artist backgrounds, AIU Inbox, Suno MCP, Radio and playlist replay.">
 <link rel="canonical" href="https://catnapradio.com/theatre/install/host/"><link rel="icon" href="/favicon.svg"><link rel="stylesheet" href="../../theatre.css">
 </head>
 <body>
@@ -13,8 +13,8 @@
       <p class="kicker teal">Host · with Len</p>
       <h1>Set up once.<br>Run your show.</h1>
       <p class="intro">Start with Theatre. Turn on Inbox, Radio, and Discord announcements only when you want them.</p>
-      <div class="actions"><a class="button teal-button" href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.11.3.zip">Download Host 0.11.3 ZIP ↓</a><button class="button store-unavailable" type="button" disabled><img src="../../media/chrome-icon.png" width="22" height="22" alt="">Chrome Web Store <small>Pending approval</small></button></div>
-      <p class="fine">Catnap development preview · <a href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.11.3-host-preview">GitHub release</a> · <a href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/SHA256SUMS.txt">SHA-256</a> · Private GitHub access required</p>
+      <div class="actions"><a class="button teal-button" href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.13.6-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.13.6.zip">Download Host 0.13.6 ZIP ↓</a><button class="button store-unavailable" type="button" disabled><img src="../../media/chrome-icon.png" width="22" height="22" alt="">Chrome Web Store <small>Pending approval</small></button></div>
+      <p class="fine">Catnap development preview · <a href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.13.6-host-preview">GitHub release</a> · <a href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.13.6-host-preview/SHA256SUMS.txt">SHA-256</a> · Private GitHub access required</p>
       <p class="fine"><a href="https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.9-host-preview">AIU pilot edition 0.10.9</a></p>
     </div>
     <img class="len" src="../../media/ina-and-len.webp" width="1320" height="880" alt="Len at a teal-lit music mixer beside Ina">
@@ -26,19 +26,31 @@
   </section>
 
   <section class="guide-panel" id="appearance">
-    <p class="tag">Catnap development preview · Host 0.11.3</p>
+    <p class="tag">Catnap development preview · Host 0.13.6</p>
     <h2>Theatre appearance</h2>
     <p>Open <strong>Presentation controls</strong> from the Theatre gear.</p>
     <ul>
       <li><strong>Theatre panel colours</strong> gives the playlist, artwork and lyrics panels separate background colours.</li>
       <li><strong>Host &amp; background</strong> has a size slider for the upper-left logo and size and colour controls for the stream name.</li>
     </ul>
-    <p class="fine">Your choices save in your browser profile and travel with exported settings. <a href="https://github.com/inaratalamasca/catnap-radio-hosting/blob/v0.11.3-host-preview/releases/host-0.11.3/extension/README.md">View the 0.11.3 build notes on GitHub</a>.</p>
+    <p class="fine">Your choices save in your browser profile and travel with exported settings. <a href="https://github.com/inaratalamasca/catnap-radio-hosting/blob/v0.13.6-host-preview/releases/host-0.13.6/extension/README.md">View the 0.13.6 build notes on GitHub</a>.</p>
   </section>
 
-  <section class="guide-panel" id="inbox"><h2>Optional · Inbox and Suno playlists<sup>*</sup></h2>
+  <section class="guide-panel" id="word-timing">
+    <h2>Follow the words</h2>
+    <p>Open <strong>Inbox &amp; show → Setup → Word-synced lyrics</strong>. Timing starts off. Choose <strong>Import JSON, LRC or MP3…</strong> for Catnap JSON, Enhanced LRC or MP3 files with ID3 SYLT. For files that arrive during the show, choose <strong>Watch JSON folder…</strong> and keep the controls open.</p>
+    <p><strong>Upgrading from an older companion?</strong> Run the <a href="#inbox">bundled setup</a> again between shows to enable Suno word timing. Reloading Theatre alone leaves the old helper installed. Connect Suno MCP and select <strong>Prepare queue</strong> or <strong>Prepare song</strong>. Ordinary lyrics stay available if Suno has no timing for the track.</p>
+    <p>Enable <strong>Waveform progress bar</strong> in Presentation to see timed sections when available. <a href="../../media/artwork-stage-20261230.webp">See word highlighting with the full cover</a>.</p>
+  </section>
+  <section class="guide-panel" id="backgrounds">
+    <h2>Set the stage</h2>
+    <p>In <strong>Presentation → Song backgrounds</strong>, import a saved scene set or link a prepared folder. Follow song cues, rotate stills and silent loops, or pick one scene. Choose <strong>Song artwork → Default</strong> for a large cover with credits, or <strong>Full space</strong> to fill the centre. Minimal and Hidden leave more room for the background.</p>
+    <p>Under <strong>Background visualizer → Colour palette</strong>, match the cover or artist background. Scene generation and permanent artist archiving require separate studio tools. Saved sets and local lyric files work with the extension alone.</p>
+    <p>Choose <strong>Open control tabs</strong> to keep Inbox and Presentation together and Media Board in a second tab. Share just Theatre. Try <strong>Cast size · 1080p</strong> before going live and check the size your screen can fit. <a href="../../media/stage-map-20261230.webp">View the stage map</a>.</p>
+  </section>
+  <section class="guide-panel" id="inbox"><h2>Suno companion and Inbox setup<sup>*</sup></h2>
     <p><strong>Needs Suno MCP access and the Suno companion.</strong> The companion links Catnap to Suno for playlist reads and changes. You can skip it for Theatre, Media Board, Radio, and Discord announcements.</p>
-    <p>Use the bundled scripts with <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. On Windows, double-click <code>native/install-windows.cmd</code>. Keep a working managed-order pairing from 0.10.37 if the extension ID is unchanged.</p>
+    <p>Use the bundled scripts with <a href="https://nodejs.org/en/download">Node.js 22 or newer</a>. On Windows, double-click <code>native/install-windows.cmd</code>. Keep the same extension ID and profile when updating an existing pairing.</p>
     <details><summary>macOS and Linux setup</summary><p>Install <a href="https://nodejs.org/en/download">Node.js 22 or later</a>. On macOS, open <code>native/Set-Up-Suno.command</code> in the extracted Host folder. On Linux, open that folder in Terminal and run <code>bash native/install-linux.sh</code>. Both use the Host extension ID from the package.</p></details>
     <ol><li><strong>1 · Suno</strong> In Theatre’s gear menu, open <strong>Inbox &amp; show → Setup</strong>. Choose <strong>Connect Suno MCP &amp; load playlists</strong> and approve on Suno’s own screen.</li><li><strong>2 · LP/AP &amp; playlist</strong> Choose Listening Party or After Party. Create a playlist or choose an existing one. Open it in Suno from the setup step.</li><li><strong>3 · Inbox</strong> Sign into the <a href="https://uploader.aiu.fm/">AIU Uploader</a> in the same profile with access to the selected inbox. Enable access, find your inbox, then choose <strong>Load inbox &amp; sync this playlist</strong>.</li><li><strong>4 · Theatre</strong> Select the opened playlist tab and choose <strong>Use this Theatre for the show</strong>.</li></ol>
     <p class="fine">If Suno shows <strong>Authorized</strong> and the inbox read fails, check your AIU Uploader account and access to that inbox.</p>

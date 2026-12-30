@@ -1,5 +1,10 @@
 # Changes
 
+## Host 0.13.6 and Community 0.11.5 · December 30, 2026
+
+- Link the private Host development release, companion upgrade instructions and checksum alongside Community 0.11.5.
+- Show the full Artwork stage, all seven Media Board positions, artist scenes and word timing in the Theatre gallery.
+
 ## Theatre 0.11.x · December 30, 2026
 
 - Link Community 0.11.5 and Host 0.11.3 to their versioned ZIPs, checksums and setup instructions.
