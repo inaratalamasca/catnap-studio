@@ -8,7 +8,7 @@
   <meta name="description" content="Run a mixed-source queue or replay a Catnap playlist in Community 0.11.5 or Host 0.11.3. Compare Media Board, AIU Inbox and Radio features.">
   <link rel="canonical" href="https://catnapradio.com/theatre/">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./theatre.css?v=20261229-1">
+  <link rel="stylesheet" href="./theatre.css?v=20261230-1">
   <meta property="og:site_name" content="Catnap Radio">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://catnapradio.com/theatre/">
@@ -58,19 +58,42 @@
         <fieldset class="tour">
           <legend class="visually-hidden">Choose a preview screenshot</legend>
           <div class="filmstrip">
-            <label><input class="visually-hidden" type="radio" name="tour" value="word-timing" checked><img src="./media/word-timing-20261229.webp" alt="" loading="lazy"><span>Word sync</span></label>
+            <label><input class="visually-hidden" type="radio" name="tour" value="artwork-stage" checked><img src="./media/artwork-stage-20261230.webp" alt="" loading="lazy"><span>Artwork</span></label>
+            <label><input class="visually-hidden" type="radio" name="tour" value="stage-map"><img src="./media/stage-map-20261230.webp" alt="" loading="lazy"><span>Stage map</span></label>
+            <label><input class="visually-hidden" type="radio" name="tour" value="word-timing"><img src="./media/word-timing-20261229.webp" alt="" loading="lazy"><span>Word sync</span></label>
             <label><input class="visually-hidden" type="radio" name="tour" value="copper-tide"><img src="./media/copper-tide-20261229.webp" alt="" loading="lazy"><span>Cover colours</span></label>
             <label><input class="visually-hidden" type="radio" name="tour" value="orchid-dusk"><img src="./media/orchid-dusk-20261229.webp" alt="" loading="lazy"><span>Next song</span></label>
             <label><input class="visually-hidden" type="radio" name="tour" value="artist-background"><img src="./media/artist-background-20261229.webp" alt="" loading="lazy"><span>Artist scenes</span></label>
             <label><input class="visually-hidden" type="radio" name="tour" value="control-tabs"><img src="./media/control-tabs-20261229.webp" alt="" loading="lazy"><span>Control tabs</span></label>
             <label><input class="visually-hidden" type="radio" name="tour" value="media-board"><img src="./media/media-board-20261229.webp" alt="" loading="lazy"><span>Media Board</span></label>
           </div>
+          <figure class="tour-frame" data-scene="artwork-stage">
+            <a class="tour-photo" href="./media/artwork-stage-20261230.webp"><img src="./media/artwork-stage-20261230.webp" width="1600" height="900" alt="Copper Tide fills the centre Artwork stage, with the playlist on the left, highlighted lyrics on the right and Miridian’s name below the cover." loading="lazy"><span>Full size <span aria-hidden="true">↗</span></span></a>
+            <figcaption>
+              <span class="tour-edition">Host 0.13.6 · In testing</span>
+              <h3>Give the cover centre stage.</h3>
+              <p>The full-size cover sits between the playlist and the lyrics. The song title and artist stay in view as each word lights up.</p>
+              <p>In <strong>Presentation → Song backgrounds → Song artwork</strong>, choose <strong>Default</strong> to keep this size even with a background. Choose <strong>Full space</strong> to extend the cover over the credits.</p>
+              <a class="text-link" href="./media/artwork-full-20261230.webp">See Full space <span aria-hidden="true">↗</span></a>
+            </figcaption>
+          </figure>
+          <figure class="tour-frame" data-scene="stage-map">
+            <a class="tour-photo" href="./media/stage-map-20261230.webp"><img src="./media/stage-map-20261230.webp" width="1920" height="1120" alt="Media Board map showing Left top, Left bottom, Artwork, Right top and Right bottom together. Three more views show Right whole and Full stage at 80% and full screen." loading="lazy"></a>
+            <figcaption>
+              <span class="tour-edition">Media Board · Both editions</span>
+              <h3>Seven places for a visual.</h3>
+              <p>Choose a pad, then pick its spot. Put two visuals on each side of <strong>Artwork</strong>, or use <strong>Right whole</strong> to replace both right panels.</p>
+              <p>For an announcement or a scene change, choose <strong>Full stage</strong>. At 80% the show stays visible around the edges. <strong>Full screen</strong> covers the entire Theatre.</p>
+              <a class="text-link" href="./media/stage-map-20261230.webp">Open the stage map <span aria-hidden="true">↗</span></a><br>
+              <a class="text-link" href="./media/full-screen-20261230.webp">See Full screen <span aria-hidden="true">↗</span></a>
+            </figcaption>
+          </figure>
           <figure class="tour-frame" data-scene="word-timing">
             <a class="tour-photo" href="./media/word-timing-20261229.webp"><img src="./media/word-timing-20261229.webp" width="1600" height="900" alt="The word “light” highlighted in Copper Tide, with a timed chorus marker below the teal waves." loading="lazy"><span>Full size <span aria-hidden="true">↗</span></span></a>
             <figcaption>
               <span class="tour-edition">Host 0.13.6 · In testing</span>
               <h3>Sing along, word by word.</h3>
-              <p>A gold highlight follows the vocal. The compact progress bar marks verses and choruses when the recording has matching timing data.</p>
+              <p>This example uses the optional <strong>Minimal</strong> cover. A gold highlight follows the vocal at any cover size. The compact progress bar marks verses and choruses when the recording has matching timing data.</p>
               <p>Import Catnap JSON, Enhanced LRC or an MP3 with synced lyrics. Hosts with the Suno companion can also request timings for supported tracks.</p>
             </figcaption>
           </figure>
