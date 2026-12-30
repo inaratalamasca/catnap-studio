@@ -8,7 +8,7 @@
   <meta name="description" content="Run a mixed-source queue or replay a Catnap playlist in Community 0.11.5 or Host 0.13.6. Explore word-synced lyrics, artist backgrounds, Media Board and Radio.">
   <link rel="canonical" href="https://catnapradio.com/theatre/">
   <link rel="icon" href="/favicon.svg">
-  <link rel="stylesheet" href="./theatre.css?v=20261230-1">
+  <link rel="stylesheet" href="./theatre.css?v=20261230-2">
   <meta property="og:site_name" content="Catnap Radio">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://catnapradio.com/theatre/">
@@ -262,11 +262,23 @@
         <div class="future"><strong>On the horizon</strong><span>Live video panes, VRChat performers and puppets.<sup>*</sup></span></div>
       </section>
 
-      <section class="story format-story">
-        <div><p class="kicker teal">Host · add a track</p><h2>One stage, many sources.</h2><p>Suno and YouTube come through the inbox. Add other links yourself in <strong>Running order → Add next</strong>.</p></div>
-        <div class="formats" aria-label="Supported Host queue sources">
-          <span>Suno</span><span>YouTube</span><span>Mureka</span><span>Treblo</span><span>Mozart</span><span>SoundCloud</span><span>Spotify</span><span>MP3</span><span>WAV</span><span>FLAC</span><span>M4A</span><span>OGG</span><span>Opus</span><span>AAC</span>
-          <small>Playable links only. Video visuals use MP4 or WebM in the Media Board.</small>
+      <section class="story format-story" id="sources" aria-labelledby="sources-title">
+        <div>
+          <p class="kicker teal">Host &amp; Community · Add a track</p>
+          <h2 id="sources-title">One stage, many sources.</h2>
+          <p>In Host, paste a link in <strong>Running order → Add next</strong>. The AIU Inbox also accepts Suno and YouTube. In Community, paste one or more links in <strong>Add songs</strong>.</p>
+        </div>
+        <div>
+          <div class="formats" role="group" aria-label="Song and video links">
+            <p class="kicker teal">Song and video links</p>
+            <span>Suno</span><span>YouTube</span><span>Rumble</span><span>SoundCloud</span><span>Spotify</span><span>Google Flow Music</span><span>Mureka</span><span>Treblo</span><span>Sonauto</span><span>Mozart</span>
+            <small>Rumble accepts watch and embed links. Sonauto links open as Treblo. Some players require sign-in or a separate click on Play.</small>
+          </div>
+          <div class="formats" role="group" aria-label="Direct file links">
+            <p class="kicker teal">Direct HTTPS files</p>
+            <span>MP4</span><span>MP3</span><span>WAV</span><span>FLAC</span><span>M4A</span><span>OGG</span><span>Opus</span><span>AAC</span>
+            <small>Queue MP4 video with sound. For muted MP4 or WebM visuals, use the Media Board.</small>
+          </div>
         </div>
       </section>
 

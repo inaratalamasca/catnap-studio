@@ -91,6 +91,8 @@ sup{color:var(--amber);font-weight:850;font-size:.7em;vertical-align:super}
 .future{grid-column:1/-1;border:1px dashed #9374b8;border-radius:13px;padding:14px 16px;display:flex;gap:1rem;align-items:baseline;color:var(--muted)}
 .future strong{color:var(--lilac)}
 .formats{display:flex;flex-wrap:wrap;gap:9px}
+.formats .kicker{flex-basis:100%}
+.formats+.formats{margin-top:1rem}
 .formats small{flex-basis:100%;color:var(--muted);line-height:1.45;margin-top:4px}
 .connection{border-bottom:1px solid #c9a6e62d}
 .connection-copy .fine{margin-top:8px}

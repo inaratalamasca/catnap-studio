@@ -13,6 +13,12 @@ Download the checksum file beside the ZIP. Run `sha256sum -c CHECKSUM_FILE` on L
 
 Both editions can replay an archived Catnap playlist with title, host credits, available artwork and mixed-source tracks. Replays start paused and stay local. New shows can publish a public running order. Both editions support six visual positions and a separate full-stage overlay. Discord announcements are optional and require selecting a signed-in text tab. The extension requests the debugger permission for keyboard submission.
 
+### [Supported queue sources](https://catnapradio.com/theatre/#sources)
+
+Use **Running order → Add next** in Host or **Add songs** in Community. The AIU Inbox handles Suno and YouTube. Both queues accept Suno, YouTube, Rumble watch and embed links, SoundCloud, Spotify, Google Flow Music, Mureka, Treblo, Sonauto and Mozart. Sonauto links resolve as Treblo. Playback depends on provider permissions and media availability.
+
+Direct HTTPS links can point to MP4 video or MP3, WAV, FLAC, M4A, OGG, Opus and AAC audio. WebM works as a muted Media Board visual.
+
 ## Community 0.11.5
 
 Start in **Show controls** with **Queue only** or **Existing Suno playlist**. Use **Add songs** for multiple links. Fairplay holds repeat requests until the previous track finishes. **Open control tabs** gives the Media Board a separate tab. Choose **Match song cover** to set visualizer colours from the art.
