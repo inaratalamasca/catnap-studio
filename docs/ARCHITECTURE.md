@@ -1,6 +1,6 @@
 # Architecture and ownership
 
-> Current previews are [Community 0.11.5 and Host 0.11.3](RELEASES.md). Earlier version numbers below describe their original milestones.
+> Current previews are [Community 0.11.5 and Host 0.13.6](RELEASES.md). Earlier version numbers below describe their original milestones.
 
 ## Three focuses, shared foundations
 

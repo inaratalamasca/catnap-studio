@@ -9,11 +9,13 @@ Run a listening party on desktop Chrome or Brave. Both Theatre editions combine 
 | Preview | Start here | What you can do |
 | --- | --- | --- |
 | [Community 0.11.5](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.11.5-community-preview) · public | [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip) | Start with an empty queue or a Suno playlist. Paste links, manage requests with Fairplay and share a Catnap show page. Put controls and media in separate tabs and match visualizer colours to the song cover. |
-| [Host 0.11.3](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.11.3-host-preview) · private | [Download ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.11.3.zip) | Take AIU Inbox submissions, manage a Listening Party (LP) and switch to an After Party (AP) in the same Theatre tab. Sync playlist changes through the Suno MCP desktop companion and broadcast music with Radio. |
+| [Host 0.13.6](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.13.6-host-preview) · private | [Download ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.13.6-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.13.6.zip) | Take AIU Inbox submissions, manage a Listening Party (LP) and switch to an After Party (AP) in the same Theatre tab. Sync playlist changes through the Suno MCP desktop companion and broadcast music with Radio. Add word highlighting, rotating backgrounds and colours sampled from the artwork. |
 
 Extract the edition ZIP between shows. Enable **Developer mode** in Chrome or Brave’s Extensions page, choose **Load unpacked** and select the folder containing `manifest.json`. Host downloads require a GitHub account with access to the private repository.
 
-![Community Theatre colour-matched spectrum bars with the Copper Tide demo cover](website/theatre/media/copper-tide-20261229.webp)
+![Host 0.13.6 with a full-size cover, queue, synced lyrics and waveform](website/theatre/media/artwork-stage-20261230.webp)
+
+[Media Board stage map](website/theatre/media/stage-map-20261230.webp) · [Community cover colours](website/theatre/media/copper-tide-20261229.webp) · [Host setup and companion upgrade](https://catnapradio.com/theatre/install/host/)
 
 **Replay a show in either edition.** Choose **Open a Catnap playlist**, preview the credits, art and running order, then select **Open in Theatre**. Holds and repeat requests carry over. Press **Play** to start. Reordering a replay leaves the original show and Suno playlist unchanged.
 

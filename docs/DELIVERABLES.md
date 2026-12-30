@@ -1,6 +1,6 @@
 # Theatre downloads and screenshots
 
-[Community 0.11.5 and Host 0.11.3 packages, checksums and installation](RELEASES.md)
+[Community 0.11.5 and Host 0.13.6 packages, checksums and installation](RELEASES.md)
 
 ## Community 0.11.5
 
@@ -8,15 +8,17 @@ The visualizer can use colours from each cover. **Open control tabs** keeps the 
 
 ![Cover-matched visualizer on Orchid Dusk](../website/theatre/media/orchid-dusk-20261229.webp)
 
-## Both 0.11.x editions
+## Both editions
 
-Use the stage map to place a pad. Right whole replaces both right halves. Full stage is a separate overlay.
+Use the [seven-position stage map](../website/theatre/media/stage-map-20261230.webp) to place a pad. Right whole replaces both right halves. Full stage is a separate overlay.
 
 ![Media Board with the stage map and filters](../website/theatre/media/media-board-20261229.webp)
 
 ## Host development gallery
 
-These Host 0.13.6 examples show work beyond Host 0.11.3. [Word timing](../website/theatre/media/word-timing-20261229.webp) · [Artist backgrounds](../website/theatre/media/artist-background-20261229.webp) · [Host control tabs](../website/theatre/media/control-tabs-20261229.webp)
+![Host 0.13.6 with the full-size cover and word highlighting](../website/theatre/media/artwork-stage-20261230.webp)
+
+[Full space](../website/theatre/media/artwork-full-20261230.webp) · [Full screen](../website/theatre/media/full-screen-20261230.webp) · [Word timing](../website/theatre/media/word-timing-20261229.webp) · [Artist backgrounds](../website/theatre/media/artist-background-20261229.webp) · [Host control tabs](../website/theatre/media/control-tabs-20261229.webp)
 
 ## Earlier rehearsal notes and open checks
 

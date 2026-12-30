@@ -1,6 +1,6 @@
 # GitHub: where to find things
 
-The projects belong to **inaratalamasca**. Use the [overview](../README.md) to choose an edition or [download Community 0.11.5 or Host 0.11.3](RELEASES.md).
+The projects belong to **inaratalamasca**. Use the [overview](../README.md) to choose an edition or [download Community 0.11.5 or Host 0.13.6](RELEASES.md).
 
 ## The few parts that matter
 
