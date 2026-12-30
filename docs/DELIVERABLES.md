@@ -1,14 +1,22 @@
-# Downloads, screenshots and host decisions
+# Theatre downloads and screenshots
 
-## Current package choices
+[Community 0.11.5 and Host 0.11.3 packages, checksums and installation](RELEASES.md)
 
-| Edition | Working development build | Download and setup |
-| --- | --- | --- |
-| Community | **0.10.9** | [Install guide](https://catnapradio.com/theatre/install/community/) · [Public GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.9-community-preview) |
-| Host | **0.10.9** | [Install guide](https://catnapradio.com/theatre/install/host/) · [AIU pilot release](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.9-host-preview) |
-| Windows Suno setup for Host | **0.7.2** | [Pilot ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.10.9-host-preview/Catnap-Suno-Setup-Windows-x64-0.7.2.zip) · [Companion setup](https://catnapradio.com/theatre/install/host/#inbox) |
+## Community 0.11.5
 
-See [current releases](RELEASES.md) for checksums and download access. Use the matching install guide when capturing current UI examples.
+The visualizer can use colours from each cover. **Open control tabs** keeps the show queue and Presentation in one tab and Media Board in a second.
+
+![Cover-matched visualizer on Orchid Dusk](../website/theatre/media/orchid-dusk-20261229.webp)
+
+## Both 0.11.x editions
+
+Use the stage map to place a pad. Right whole replaces both right halves. Full stage is a separate overlay.
+
+![Media Board with the stage map and filters](../website/theatre/media/media-board-20261229.webp)
+
+## Host development gallery
+
+These Host 0.13.6 examples show work beyond Host 0.11.3. [Word timing](../website/theatre/media/word-timing-20261229.webp) · [Artist backgrounds](../website/theatre/media/artist-background-20261229.webp) · [Host control tabs](../website/theatre/media/control-tabs-20261229.webp)
 
 ## Earlier rehearsal notes and open checks
 

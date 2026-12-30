@@ -1,5 +1,7 @@
 # Catnap Radio host workflow
 
+> Current previews are [Community 0.11.5 and Host 0.11.3](RELEASES.md). Earlier version numbers below describe their original milestones.
+
 This general guide records the existing process. The host's local `AGENTS.md`, current inputs and explicit corrections control an actual event.
 
 ## Choose the edition

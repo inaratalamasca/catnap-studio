@@ -1,5 +1,11 @@
 # Changes
 
+## Theatre 0.11.x · December 30, 2026
+
+- Link Community 0.11.5 and Host 0.11.3 to their versioned ZIPs, checksums and setup instructions.
+- Document mixed queues, local replay, announcement permissions, Host handoff and recovery.
+- Include the interactive gallery and distinguish later Host experiments from the 0.11.x downloads.
+
 ## Radio-only and compact controls preview — 2026-11-16
 
 - Prepared current 0.7.0 download/version notes for Theatre + Inbox, Inbox-only and the new Radio-only package. Theatre Lite keeps its exact original 0.5.0 download and unchanged files.
