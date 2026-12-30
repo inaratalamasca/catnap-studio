@@ -1,21 +1,31 @@
-# Catnap Radio · projects and guides
+# Catnap Radio · Theatre and Studio
 
-Music tools for AI:Underground listening parties, with Ina & Len.
+Run a listening party on desktop Chrome or Brave. Both Theatre editions combine a mixed-source queue, artwork, lyrics, visualizers, Media Board and optional Discord announcements. Studio is the project hub for the extensions, guides and website.
 
-**[Listen](https://listen.catnapradio.com/) · [Catnap Theatre](https://catnapradio.com/theatre/) · [Get Community](https://catnapradio.com/theatre/install/community/) · [Host setup](https://catnapradio.com/theatre/install/host/)**
+**[Listen](https://listen.catnapradio.com/) · [Browse shows](https://catnapradio.com/shows/) · [Theatre gallery](https://catnapradio.com/theatre/#whats-new) · [Downloads and checksums](docs/RELEASES.md)**
 
-## Start here
+## Choose your Theatre
 
-- **Community 0.10.24** gives a Suno playlist a stage with artwork, lyrics, custom panel colours, four background visualizers and a filterable Media Board. Use the public working development build for desktop Chrome or Brave. [Install Community](https://catnapradio.com/theatre/install/community/)
-- **Host 0.10.24** adds show controls, a mixed-source queue, the AIU Inbox, Radio broadcasting, Discord announcements and a show archive. Sign in to GitHub with access to the private Host repository to download the current Catnap preview. [Install Host](https://catnapradio.com/theatre/install/host/)
-- **Listening?** Open the [web player](https://listen.catnapradio.com/) and tap Play. Live aims for low delay and Radio is buffered for mobile listening. In Discord, mute the shared stream's audio and keep individual voices on.
-- **Creating an inbox playlist with an agent?** Verify tool access and start with one saved addition. [AIU inbox walkthrough](https://github.com/inaratalamasca/aiu-inbox-playlist-guide)
+| Preview | Start here | What you can do |
+| --- | --- | --- |
+| [Community 0.11.5](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.11.5-community-preview) · public | [Download ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip) | Start with an empty queue or a Suno playlist. Paste links, manage requests with Fairplay and share a Catnap show page. Put controls and media in separate tabs and match visualizer colours to the song cover. |
+| [Host 0.11.3](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.11.3-host-preview) · private | [Download ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.11.3.zip) | Take AIU Inbox submissions, manage a Listening Party (LP) and switch to an After Party (AP) in the same Theatre tab. Sync playlist changes through the Suno MCP desktop companion and broadcast music with Radio. |
+
+Extract the edition ZIP between shows. Enable **Developer mode** in Chrome or Brave’s Extensions page, choose **Load unpacked** and select the folder containing `manifest.json`. Host downloads require a GitHub account with access to the private repository.
+
+![Community Theatre colour-matched spectrum bars with the Copper Tide demo cover](website/theatre/media/copper-tide-20261229.webp)
+
+**Replay a show in either edition.** Choose **Open a Catnap playlist**, preview the credits, art and running order, then select **Open in Theatre**. Holds and repeat requests carry over. Press **Play** to start. Reordering a replay leaves the original show and Suno playlist unchanged.
+
+**Hosting a new show?** The public Catnap page follows the running order, including tracks from other providers. Check your host name before starting. In Community, **Import only** keeps Suno read-only. Optional creation and append use a signed-in Suno tab and can bring it into view.
+
+**Listening?** Open the [web player](https://listen.catnapradio.com/) and tap Play. Live aims for low delay and Radio is buffered. In Discord, mute the shared stream’s audio and keep individual voices on.
 
 ## Projects
 
 | Project | What it does |
 | --- | --- |
-| [Community Theatre](https://github.com/inaratalamasca/catnap-theatre) | Standalone Suno presentation for desktop Chrome and Brave |
+| [Community Theatre](https://github.com/inaratalamasca/catnap-theatre) | Mixed-source show queue, playlist replay and presentation controls |
 | [Advanced hosting](#advanced-hosting) | Host edition, show operations and optional integrations |
 | [Catnap Simulcast](#audio-listener) | Music-only relay and web player, alongside separate Discord voices |
 | [Catnap Studio](docs/ROADMAP.md) | Project overview, website and future Studio roadmap |
@@ -24,7 +34,7 @@ See [current releases](docs/RELEASES.md) for ZIPs, checksum links and access det
 
 ## Advanced hosting
 
-Host includes ordinary Suno playlist mode and optional managed LP/AP shows. AIU Inbox access uses the signed-in AIU Uploader. Suno playlist changes use the optional Suno companion and the host's own Suno authorization. Radio uses an individually issued casting key. Announcements uses a selected, signed-in Discord text channel. [Host setup](https://catnapradio.com/theatre/install/host/)
+Host includes ordinary Suno playlist mode and managed LP/AP shows. AIU Inbox access uses the signed-in AIU Uploader. Managed Suno playlist changes require the local MCP companion and the host's own Suno authorization. Radio uses an individually issued casting key. Optional announcements use the selected Discord text tab and Chromium’s debugger permission to submit a message. [Host setup](https://catnapradio.com/theatre/install/host/)
 
 Ina's **full hosting package** includes LP/AP playlists and artwork, LP artwork with the current artist lineup, and a dark LP cue PDF with artwork, summary/index and individual track cues/review. AP artwork normally has no fixed cast list or cue PDF. Normal AIU intake uses the uploader/inbox. Emergency or non-AIU chat intake is an explicit exception.
 
@@ -51,4 +61,4 @@ The host confirmed Android Radio continues through app switching and a short scr
 
 First-party Catnap code and documentation use [PolyForm Noncommercial 1.0.0](LICENSE). Commercial use outside its permitted purposes requires separate written permission from Ina. [Branding and third-party rights](LICENSING.md) remain separate. No identity spreadsheet, inbox export, private research or deployment credentials are published here.
 
-This repository's `website/` directory is the source for [CatnapRadio.com](https://catnapradio.com/). A source update and a deployed website are separate recorded steps. The install guides list the current ZIPs and show the Chrome Web Store as pending approval. There is no downloadable all-in-one Studio yet.
+This repository's `website/` directory is the source for [CatnapRadio.com](https://catnapradio.com/). A source update and a deployed website are separate recorded steps. Use the versioned GitHub downloads above for these previews. There is no downloadable all-in-one Studio yet.

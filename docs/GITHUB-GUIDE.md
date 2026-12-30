@@ -1,6 +1,6 @@
 # GitHub: where to find things
 
-The projects belong to **inaratalamasca**. The [overview](../README.md) is the front door.
+The projects belong to **inaratalamasca**. Use the [overview](../README.md) to choose an edition or [download Community 0.11.5 or Host 0.11.3](RELEASES.md).
 
 ## The few parts that matter
 
@@ -32,4 +32,4 @@ Branch protection prevents destructive history changes; it does not make code pr
 
 Never commit identity masters, Suno/Discord mappings, inbox CSVs, event records, private duration catalogs, tokens, pairing files, browser profiles, third-party private source or operational server data. Keep those in local/server private storage. Ignore rules and `scripts/check-repository.sh` help catch accidental additions; review the actual staged files as well.
 
-The inbox walkthrough uses the submission's Discord uploader name for a verified ping. It does not require the maintainer's private correlation sheet. Automatic Discord posting uses an authorized bot/webhook; the browser-assisted web route prepares messages for human review/send.
+The inbox walkthrough uses the submission's Discord uploader name for a verified ping. It does not require the maintainer's private correlation sheet. Theatre’s optional announcements use a selected Discord text tab. A separate bot or webhook has its own authorization.

@@ -1,17 +1,35 @@
-# Current Catnap Theatre downloads
+# Catnap Theatre 0.11.x downloads
 
-| Edition | Working development build | Download and setup |
-| --- | --- | --- |
-| Community | **0.10.24** | [Install guide](https://catnapradio.com/theatre/install/community/) · [Public GitHub release](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.10.24-community-preview) |
-| Host | **0.10.24** | [Install guide](https://catnapradio.com/theatre/install/host/) · [Private GitHub release](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.24-host-preview) |
-| Host AIU pilot | **0.10.9** | [Pilot release](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.9-host-preview) |
-| Windows Suno setup for Host | **0.7.2** | [Pilot ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.10.9-host-preview/Catnap-Suno-Setup-Windows-x64-0.7.2.zip) · [Companion setup](https://catnapradio.com/theatre/install/host/#inbox) |
+Updated December 30, 2026. Choose a packaged extension ZIP for Chrome or Brave on desktop. Install between shows.
 
-Community is a public download for Chrome and Brave. The Host preview and Windows Suno setup require access to the private Host repository. The optional companion handles Suno playlist operations. Use the [Host guide](https://catnapradio.com/theatre/install/host/#inbox) for macOS and Linux steps.
+| Edition | Package | Verify | Setup |
+| --- | --- | --- | --- |
+| [Community 0.11.5](https://github.com/inaratalamasca/catnap-theatre/releases/tag/v0.11.5-community-preview) · public | [Community ZIP](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip) | [SHA-256](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.11.5-community-preview/Catnap-Theatre-Community-v0.11.5.zip.sha256) | [Community guide](https://github.com/inaratalamasca/catnap-theatre/tree/v0.11.5-community-preview/releases/community-0.11.5) |
+| [Host 0.11.3](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.11.3-host-preview) · private | [Host ZIP](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/Catnap-Advanced-Theatre-Inbox-Dev-v0.11.3.zip) | [SHA-256](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.11.3-host-preview/SHA256SUMS.txt) | [Host guide](https://github.com/inaratalamasca/catnap-radio-hosting/tree/v0.11.3-host-preview/releases/host-0.11.3/extension) |
 
-Verify the ZIP using the [Community SHA-256 file](https://github.com/inaratalamasca/catnap-theatre/releases/download/v0.10.24-community-preview/Catnap-Theatre-Community-v0.10.24.zip.sha256) or [Host SHA-256 list](https://github.com/inaratalamasca/catnap-radio-hosting/releases/download/v0.10.24-host-preview/SHA256SUMS.txt). Use the install guide to find the folder containing the extension manifest. Install or update between shows.
+Download the checksum file beside the ZIP. Run `sha256sum -c CHECKSUM_FILE` on Linux or `shasum -a 256 -c CHECKSUM_FILE` on macOS with the downloaded checksum filename. On Windows use `Get-FileHash .\filename.zip -Algorithm SHA256` and compare the result. Extract the ZIP and use **Developer mode → Load unpacked** on the folder containing `manifest.json`.
 
-The guides show the Chrome Web Store as **Pending approval**. The ZIPs are the current working development builds.
+## Shared features
+
+Both editions can replay an archived Catnap playlist with title, host credits, available artwork and mixed-source tracks. Replays start paused and stay local. New shows can publish a public running order. Both editions support six visual positions and a separate full-stage overlay. Discord announcements are optional and require selecting a signed-in text tab. The extension requests the debugger permission for keyboard submission.
+
+## Community 0.11.5
+
+Start in **Show controls** with **Queue only** or **Existing Suno playlist**. Use **Add songs** for multiple links. Fairplay holds repeat requests until the previous track finishes. **Open control tabs** gives the Media Board a separate tab. Choose **Match song cover** to set visualizer colours from the art.
+
+Community needs no desktop companion. Optional **Import and append** operates through the signed-in Suno website and can interact with a browser tab. The separate browser MCP diagnostic is experimental.
+
+## Host 0.11.3
+
+Sign in to GitHub with private Host access. For Suno playlist operations use the [companion bundled with Host](https://github.com/inaratalamasca/catnap-radio-hosting/tree/v0.11.3-host-preview/releases/host-0.11.3/extension/native). Host uses the AIU Uploader session for the Inbox and a personal casting key for Radio.
+
+Use **Switch to After Party**, **Prepare After Party**, then **Start After Party** to keep the original Theatre tab. AP order changes trigger sync. Use **Retry song** for a stalled start. **Remove** leaves a submission pending and **Decline** sends a decision to the uploader.
+
+Word-synced lyrics, rotating artist backgrounds and Host control tabs shown in the development gallery belong to later Host testing. See [screenshots by edition](DELIVERABLES.md).
+
+## Earlier pilot
+
+The [0.10.9 AIU pilot](https://github.com/inaratalamasca/catnap-radio-hosting/releases/tag/v0.10.9-host-preview) and its Windows setup remain available to authorized hosts.
 
 ## Release history
 

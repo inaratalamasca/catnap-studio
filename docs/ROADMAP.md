@@ -1,5 +1,7 @@
 # Roadmap
 
+> Current previews are [Community 0.11.5 and Host 0.11.3](RELEASES.md). Earlier version numbers below describe their original milestones.
+
 Updated November 16, 2026. **Theatre Lite 0.5.0 remains a separate active presentation-only edition with unchanged files and no Inbox/helper requirement.** The public **0.8.2 development preview** continues three packages: AIU Theatre + Inbox, Inbox-only and Radio-only. Radio-only can accompany Lite without Inbox or a desktop helper; the creators retain their own-account Suno companion setup. The **0.5.0 Chrome Web Store beta is pending review**. Advanced Theatre 0.8.2 and compatible Host Controls 0.4.8 are private previews; listener 0.1.7 and metadata 0.2.1 are operational during broadcasts. Prepared code, Store submission, publication, installation and live acceptance are separate states.
 
 The host confirmed working **0.8 Radio broadcasting on November 16** after an initial startup timeout; its cause remains unproven. Fair rotation, playlist ordering, manual Decline, the 0.8.2 hotfixes and advanced live acceptance still require their own rehearsal.
